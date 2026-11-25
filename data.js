@@ -11,7 +11,7 @@ window.SPECSNAP_DATA = {
     "version": "v2.0",
     "updated": "2026-11-13",
     "siteUrl": "https://specsnap.dev",
-    "whitepaperUrl": "https://whitepaper.specsnap.dev",
+    "whitepaperUrl": "https://specsnap.dev/SpecSnap_Whitepaper.pdf",
     "repoUrl": "https://github.com/adamm285-dev/SpecSnap",
     "protocolPath": "EXTERNAL_AGENT_PROTOCOL.md",
     "summary": "SpecSnap evaluates what survives when a coding agent's conversation is cut off mid-sprint and the task continues in a new session."
