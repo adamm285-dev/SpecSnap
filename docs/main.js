@@ -525,3 +525,170 @@ renderHeroLeaderboard();
 renderSyntheticTable();
 renderLimitations();
 selectRunById("t4-codex_6_2");
+
+// Anti-scraper click-to-reveal contact email (zero raw email in static HTML)
+(function initContactAndAlerts() {
+  document.querySelectorAll("[data-contact-reveal]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const p1 = btn.getAttribute("data-p1") || "";
+      const p2 = btn.getAttribute("data-p2") || "";
+      if (!p1 || !p2) return;
+      const addr = p1.split("").reverse().join("") + "@" + p2.split("").reverse().join("");
+      const wrap = btn.closest("[data-contact-wrap]");
+      if (!wrap) return;
+      const link = wrap.querySelector("[data-contact-link]");
+      const status = wrap.querySelector("[data-contact-status]");
+      if (link) {
+        link.href = "mailto:" + addr;
+        link.textContent = addr;
+        link.hidden = false;
+      }
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(addr);
+          copied = true;
+        } catch (_) {}
+      }
+      btn.textContent = copied ? "Copied" : "Copy";
+      if (status) status.textContent = copied ? "(copied)" : "";
+    });
+  });
+
+  // Lazy-loaded Cloudflare Turnstile + stateless double opt-in alerts
+  let tsLoader = null;
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (tsLoader) return tsLoader;
+    tsLoader = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.async = true;
+      s.defer = true;
+      s.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error("missing")));
+      s.onerror = () => {
+        tsLoader = null;
+        reject(new Error("network"));
+      };
+      document.head.appendChild(s);
+    });
+    return tsLoader;
+  }
+
+  document.querySelectorAll("[data-alerts-form]").forEach((form) => {
+    const emailInput = form.querySelector('input[name="email"]');
+    const hpInput = form.querySelector('input[name="company_url"]');
+    const slot = form.querySelector("[data-turnstile-slot]");
+    const statusEl = form.querySelector("[data-alerts-status]");
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const endpoint = form.getAttribute("data-endpoint") || "";
+    const listName = form.getAttribute("data-list") || "specsnap";
+    const sitekey = form.getAttribute("data-sitekey") || "";
+
+    let widgetId = null;
+    let currentToken = "";
+    let mounting = false;
+
+    function setStatus(msg, kind) {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.classList.remove("is-ok", "is-err");
+      if (kind) statusEl.classList.add(kind);
+    }
+
+    function ensureTurnstile() {
+      if (widgetId !== null || mounting || !slot || !sitekey) return;
+      mounting = true;
+      slot.hidden = false;
+      loadTurnstile()
+        .then((ts) => {
+          widgetId = ts.render(slot, {
+            sitekey: sitekey,
+            action: "subscribe",
+            theme: "dark",
+            size: "flexible",
+            callback: (tok) => {
+              currentToken = tok || "";
+            },
+            "expired-callback": () => {
+              currentToken = "";
+            },
+            "error-callback": () => {
+              currentToken = "";
+            },
+          });
+        })
+        .catch(() => {
+          setStatus("Could not load bot check. Subscribe via RSS anytime.", "is-err");
+        })
+        .finally(() => {
+          mounting = false;
+        });
+    }
+
+    const drawer = form.closest("[data-alerts-drawer]");
+    if (drawer) {
+      if (window.location.hash === "#alerts") drawer.open = true;
+      drawer.addEventListener("toggle", () => {
+        if (drawer.open) ensureTurnstile();
+      });
+    }
+
+    form.addEventListener("focusin", ensureTurnstile, { passive: true });
+    form.addEventListener("pointerdown", ensureTurnstile, { passive: true });
+
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      ensureTurnstile();
+
+      const email = emailInput ? emailInput.value.trim() : "";
+      if (!email || !email.includes("@")) {
+        setStatus("Enter a valid email address.", "is-err");
+        if (emailInput) emailInput.focus();
+        return;
+      }
+      if (!currentToken) {
+        setStatus("Complete the quick human check below, then click Notify me.", "");
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus("Sending confirmation link...", "");
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: email,
+            list: listName,
+            turnstile_token: currentToken,
+            company_url: hpInput ? hpInput.value : "",
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+
+        if (resp.ok && data.ok) {
+          setStatus("Check your inbox for a 1-click confirmation link (expires in 24h).", "is-ok");
+          if (emailInput) emailInput.value = "";
+          currentToken = "";
+          if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId);
+        } else if (resp.status === 429) {
+          setStatus("A confirmation link was already sent recently. Check your inbox or retry later.", "is-err");
+        } else if (data.error === "disposable_domain" || data.error === "invalid_email") {
+          setStatus("Please enter a valid personal or work email address.", "is-err");
+        } else if (resp.status === 403) {
+          setStatus("Human check expired. Verify below and retry.", "is-err");
+          currentToken = "";
+          if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId);
+        } else {
+          setStatus("Temporarily unavailable. Subscribe via RSS anytime.", "is-err");
+        }
+      } catch (_) {
+        setStatus("Network error. Subscribe via RSS anytime.", "is-err");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  });
+})();

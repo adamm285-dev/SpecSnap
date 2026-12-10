@@ -1,0 +1,9 @@
+{
+  "name": "specsnap-alerts-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test_worker.mjs",
+    "deploy": "wrangler deploy"
+  }
+}

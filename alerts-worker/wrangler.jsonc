@@ -1,0 +1,39 @@
+{
+  // $0/mo stateless double-opt-in alert Worker for specsnap.dev, karen.specsnap.dev, and mradammslab.com
+  // Configure secrets before deploy:
+  //   npx wrangler secret put HMAC_SECRET
+  //   npx wrangler secret put RESEND_API_KEY
+  //   npx wrangler secret put TURNSTILE_SECRET
+  "name": "specsnap-alerts",
+  "main": "./worker.js",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "alerts.specsnap.dev",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://specsnap.dev,https://karen.specsnap.dev,https://mradammslab.com",
+    "TURNSTILE_HOSTNAMES": "specsnap.dev,karen.specsnap.dev,mradammslab.com",
+    "TURNSTILE_ACTION": "subscribe",
+    "FROM_EMAIL_SPECSNAP": "SpecSnap Receipts <alerts@specsnap.dev>",
+    "FROM_EMAIL_KAREN": "KarenBench Receipts <alerts@specsnap.dev>",
+    "FROM_EMAIL_LAB": "Mr. Adamms' Lab <alerts@mradammslab.com>",
+    "REPLY_TO_SPECSNAP": "hello@specsnap.dev",
+    "REPLY_TO_KAREN": "karen@specsnap.dev",
+    "REPLY_TO_LAB": "hello@mradammslab.com",
+    "PUBLIC_ORIGIN": "https://alerts.specsnap.dev"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "RATE_KV",
+      "id": "ccb8ddc002f34c86b2b69297624e6733"
+    }
+  ]
+  // Set Resend Segment IDs (vars or secrets) before deploy:
+  //   RESEND_SEGMENT_ID_SPECSNAP
+  //   RESEND_SEGMENT_ID_KAREN
+  //   RESEND_SEGMENT_ID_LAB
+}

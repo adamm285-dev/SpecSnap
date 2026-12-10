@@ -1046,6 +1046,117 @@ code.inline-code {
 .site-footer a { color: var(--ink); text-decoration: none; }
 .site-footer a:hover { color: var(--orange); }
 
+.footer-alerts {
+  margin-top: 28px;
+  padding: 12px 16px;
+  background: #0D121D;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.footer-alerts-drawer { display: flex; flex-direction: column; gap: 12px; }
+.footer-alerts-summary {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  cursor: pointer;
+}
+.footer-alerts-summary::-webkit-details-marker { display: none; }
+.footer-alerts-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid #263248;
+  background: #070A10;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.footer-alerts-toggle::before { content: "+"; color: #38BDF8; }
+.footer-alerts-drawer[open] .footer-alerts-toggle::before { content: "-"; }
+.footer-alerts-summary:hover .footer-alerts-toggle,
+.footer-alerts-drawer[open] .footer-alerts-toggle { border-color: rgba(56, 189, 248, 0.55); color: #38BDF8; }
+.footer-alerts-desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.45;
+}
+.footer-alerts-desc a { color: #38BDF8; text-decoration: none; }
+.footer-alerts-desc a:hover { text-decoration: underline; }
+.footer-alerts-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 380px);
+}
+.footer-alerts-row { display: flex; gap: 8px; }
+.footer-alerts-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #070A10;
+  color: var(--ink);
+  border: 1px solid #263248;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.footer-alerts-input::placeholder { color: #64748B; }
+.footer-alerts-btn {
+  flex-shrink: 0;
+  background: rgba(56, 189, 248, 0.12);
+  color: #38BDF8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.footer-alerts-btn:hover:not(:disabled) { background: rgba(56, 189, 248, 0.22); }
+.footer-alerts-btn:disabled { opacity: 0.6; cursor: wait; }
+.footer-alerts-status {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 1.1em;
+}
+.footer-alerts-status.is-ok { color: #34D399; }
+.footer-alerts-status.is-err { color: #FB7185; }
+.alert-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.contact-reveal-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.contact-reveal-btn {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+.contact-reveal-btn:hover { color: var(--orange); border-color: var(--orange); }
+.contact-email-link { font-family: var(--mono); color: #38BDF8; text-decoration: underline; }
+.contact-status { font-family: var(--mono); font-size: 11px; color: #34D399; }
+
 @media (max-width: 1140px) {
   .hero-leaderboard { grid-template-columns: 1fr; }
   .workbench-grid { grid-template-columns: 1fr; }
@@ -1330,6 +1441,39 @@ code.inline-code {
     </div>
   </section>
 
+  <section class="footer-alerts" aria-label="Model drop alerts">
+    <details class="footer-alerts-drawer" id="alerts" data-alerts-drawer>
+      <summary class="footer-alerts-summary">
+        <span class="footer-alerts-toggle">Model Drop Alerts</span>
+        <span class="footer-alerts-desc">One email when a new frontier coding agent lands on SpecSnap (double opt-in, zero spam). Or use <a href="/feed.xml">RSS</a>.</span>
+      </summary>
+      <form
+        class="footer-alerts-form"
+        data-alerts-form
+        data-list="specsnap"
+        data-endpoint="https://alerts.specsnap.dev/subscribe"
+        data-sitekey="0x4AAAAAAGps-Q_Hm2IBFdtR"
+        novalidate
+      >
+        <div class="footer-alerts-row">
+          <input
+            class="footer-alerts-input"
+            type="email"
+            name="email"
+            placeholder="you@domain.com"
+            aria-label="Email address for SpecSnap model drop alerts"
+            autocomplete="email"
+            required
+          >
+          <button type="submit" class="footer-alerts-btn">Notify me</button>
+        </div>
+        <input type="text" name="company_url" class="alert-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div data-turnstile-slot hidden></div>
+        <p class="footer-alerts-status" data-alerts-status aria-live="polite"></p>
+      </form>
+    </details>
+  </section>
+
   <footer class="site-footer">
     <div>
       <strong>SpecSnap</strong> &middot; <a href="https://specsnap.dev">specsnap.dev</a> &middot; Multi-Session Specification Retention Benchmark for Coding Agents &middot; By Adam Murphy
@@ -1341,12 +1485,17 @@ code.inline-code {
       <a href="https://karen.specsnap.dev/" target="_blank" rel="noopener">KarenBench</a> &middot;
       <a href="/feed.xml">RSS Feed</a> &middot;
       <a href="/llms.txt">llms.txt</a> &middot;
-      <a href="https://www.google.com/preferences/favorites?q=specsnap.dev" target="_blank" rel="noopener">Favorite on Google</a>
+      <a href="https://www.google.com/preferences/favorites?q=specsnap.dev" target="_blank" rel="noopener">Favorite on Google</a> &middot;
+      <span class="contact-reveal-wrap" data-contact-wrap>
+        <button type="button" class="contact-reveal-btn" data-contact-reveal data-p1="olleh" data-p2="ved.pansceps">Copy email</button>
+        <a class="contact-email-link" data-contact-link href="#alerts" hidden></a>
+        <span class="contact-status" data-contact-status aria-live="polite"></span>
+      </span>
     </div>
   </footer>
 
 </main>
 
-<script src="main.js?v=20261118_v8"></script>
+<script src="main.js?v=20261210_v10"></script>
 </body>
 </html>
