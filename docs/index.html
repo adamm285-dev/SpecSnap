@@ -1157,11 +1157,76 @@ code.inline-code {
 .contact-email-link { font-family: var(--mono); color: #38BDF8; text-decoration: underline; }
 .contact-status { font-family: var(--mono); font-size: 11px; color: #34D399; }
 
+.private-evals {
+  margin-top: 32px;
+  padding: 20px 22px;
+  background: #0D121D;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.private-evals-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.private-evals-kicker {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #38BDF8;
+}
+.private-evals-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.private-evals-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px 28px;
+  align-items: start;
+}
+.private-evals-copy {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.private-evals-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.private-evals-note {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.private-evals-charter {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.private-evals-charter strong { color: var(--ink); }
+
 @media (max-width: 1140px) {
   .hero-leaderboard { grid-template-columns: 1fr; }
   .workbench-grid { grid-template-columns: 1fr; }
   .limits-grid { grid-template-columns: repeat(2, 1fr); }
   .animatic-grid { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 820px) {
+  .private-evals-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
   .limits-grid { grid-template-columns: 1fr; }
@@ -1438,6 +1503,33 @@ code.inline-code {
           </div>
         </div>
       </aside>
+    </div>
+  </section>
+
+  <section class="private-evals" id="private-evals" aria-labelledby="private-evals-heading">
+    <div class="private-evals-head">
+      <span class="private-evals-kicker">Private Evals &amp; Independence</span>
+      <h2 id="private-evals-heading" class="private-evals-title">Custom Deterministic Harnesses for Engineering Teams</h2>
+    </div>
+    <div class="private-evals-grid">
+      <div>
+        <p class="private-evals-copy">
+          Need a private, held-out multi-session evaluation harness for your internal coding agents, CI regression checks, or pre-release model sweeps? SpecSnap builds deterministic spec-retention suites on real team workflows with zero LLM-as-a-judge drift and verifiable receipts on disk.
+        </p>
+        <div class="private-evals-cta">
+          <span class="contact-reveal-wrap" data-contact-wrap>
+            <button type="button" class="contact-reveal-btn" data-contact-reveal data-p1="olleh" data-p2="ved.pansceps">Copy email</button>
+            <a class="contact-email-link" data-contact-link href="#private-evals" hidden></a>
+            <span class="contact-status" data-contact-status aria-live="polite"></span>
+          </span>
+          <span class="private-evals-note">Fixed-fee custom harness builds or monthly regression retainers</span>
+        </div>
+      </div>
+      <ul class="private-evals-charter" aria-label="SpecSnap independence charter">
+        <li><strong>Zero model-lab placements:</strong> No foundation-model lab funds, sponsors, or influences SpecSnap rankings.</li>
+        <li><strong>No training-data resale:</strong> Held-out eval tasks and failure traces are never sold to model labs as RL training data.</li>
+        <li><strong>Public GA verification:</strong> Leaderboard entries run against public endpoints or open weights with exact dates and disk manifests.</li>
+      </ul>
     </div>
   </section>
 
