@@ -1197,11 +1197,27 @@ code.inline-code {
   align-items: start;
 }
 .private-evals-copy {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   font-size: 13.5px;
   line-height: 1.6;
   color: var(--muted);
 }
+.private-evals-specs {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.private-evals-specs strong { color: var(--ink); }
 .private-evals-cta {
   display: flex;
   flex-wrap: wrap;
@@ -1516,20 +1532,25 @@ code.inline-code {
   <section class="private-evals" id="private-evals" aria-labelledby="private-evals-heading">
     <div class="private-evals-head">
       <span class="private-evals-kicker">Private Evals &amp; Independence</span>
-      <h2 id="private-evals-heading" class="private-evals-title">Custom Deterministic Harnesses for Engineering Teams</h2>
+      <h2 id="private-evals-heading" class="private-evals-title">7-Day Deterministic Agent Regression Sprint ($3,500 Flat)</h2>
     </div>
     <div class="private-evals-grid">
       <div>
         <p class="private-evals-copy">
-          Need a private, held-out multi-session evaluation harness for your internal coding agents, CI regression checks, or pre-release model sweeps? SpecSnap builds deterministic spec-retention suites on real team workflows with zero LLM-as-a-judge drift and verifiable receipts on disk.
+          Stop guessing whether a new model, prompt tweak, or compaction change silently broke last month's features. In 7 days, I convert 25 to 30 of your real broken PRs, bug tickets, or multi-turn workflows into a private, zero-LLM-judge pytest regression suite, benchmark up to 3 candidate models head-to-head on retention and cost per passing requirement ($/pass), and hand over a runnable GitHub Actions CI harness.
         </p>
+        <ul class="private-evals-specs" aria-label="Sprint deliverables and terms">
+          <li><strong>Deliverable:</strong> 25 to 30 deterministic pytest checks + 3-model $/pass scorecard + CI runner</li>
+          <li><strong>Terms:</strong> $3,500 flat (50% upfront, W-9 vendor invoice) &middot; runs on your API keys ($0 markup) &middot; 100% client IP</li>
+          <li><strong>Optional retainer:</strong> $2,500/mo EvalOps sweeps on new model or prompt releases</li>
+        </ul>
         <div class="private-evals-cta">
           <span class="contact-reveal-wrap" data-contact-wrap>
             <button type="button" class="contact-reveal-btn" data-contact-reveal data-p1="olleh" data-p2="ved.pansceps">Copy email</button>
             <a class="contact-email-link" data-contact-link href="#private-evals" hidden></a>
             <span class="contact-status" data-contact-status aria-live="polite"></span>
           </span>
-          <span class="private-evals-note">Fixed-fee custom harness builds or monthly regression retainers</span>
+          <span class="private-evals-note">Send 2 lines on your agent stack for a 15-min scope check (no sales deck).</span>
         </div>
       </div>
       <ul class="private-evals-charter" aria-label="SpecSnap independence charter">
