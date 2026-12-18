@@ -555,6 +555,15 @@ selectRunById("t4-helium");
     });
   });
 
+  const privateDrawer = document.querySelector("[data-private-evals-drawer]");
+  if (privateDrawer) {
+    const syncPrivateHash = () => {
+      if (window.location.hash === "#private-evals") privateDrawer.open = true;
+    };
+    syncPrivateHash();
+    window.addEventListener("hashchange", syncPrivateHash);
+  }
+
   // Lazy-loaded Cloudflare Turnstile + stateless double opt-in alerts
   let tsLoader = null;
   function loadTurnstile() {

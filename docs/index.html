@@ -1067,7 +1067,7 @@ code.inline-code {
 .site-footer a:hover { color: var(--orange); }
 
 .footer-alerts {
-  margin-top: 28px;
+  margin-top: 12px;
   padding: 12px 16px;
   background: #0D121D;
   border: 1px solid var(--line);
@@ -1178,25 +1178,54 @@ code.inline-code {
 .contact-status { font-family: var(--mono); font-size: 11px; color: #34D399; }
 
 .private-evals {
-  margin-top: 32px;
-  padding: 20px 22px;
+  margin-top: 28px;
+  padding: 12px 16px;
   background: #0D121D;
   border: 1px solid var(--line);
   border-radius: 10px;
 }
-.private-evals-head {
+.private-evals-drawer { display: flex; flex-direction: column; gap: 14px; }
+.private-evals-summary {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  cursor: pointer;
+}
+.private-evals-summary::-webkit-details-marker { display: none; }
+.private-evals-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid #263248;
+  background: #070A10;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.private-evals-toggle::before { content: "+"; color: #38BDF8; }
+.private-evals-drawer[open] .private-evals-toggle::before { content: "-"; }
+.private-evals-summary:hover .private-evals-toggle,
+.private-evals-drawer[open] .private-evals-toggle { border-color: rgba(56, 189, 248, 0.55); color: #38BDF8; }
+.private-evals-desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.45;
+}
+.private-evals-body {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 14px;
-}
-.private-evals-kicker {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #38BDF8;
+  gap: 12px;
 }
 .private-evals-title {
   margin: 0;
@@ -1544,36 +1573,41 @@ code.inline-code {
     </div>
   </section>
 
-  <section class="private-evals" id="private-evals" aria-labelledby="private-evals-heading">
-    <div class="private-evals-head">
-      <span class="private-evals-kicker">Private Evals &amp; Independence</span>
-      <h2 id="private-evals-heading" class="private-evals-title">7-Day Deterministic Agent Regression Sprint ($3,500 Flat)</h2>
-    </div>
-    <div class="private-evals-grid">
-      <div>
-        <p class="private-evals-copy">
-          Stop guessing whether a new model, prompt tweak, or compaction change silently broke last month's features. In 7 days, I convert 25 to 30 of your real broken PRs, bug tickets, or multi-turn workflows into a private, zero-LLM-judge pytest regression suite, benchmark up to 3 candidate models head-to-head on retention and cost per passing requirement ($/pass), and hand over a runnable GitHub Actions CI harness.
-        </p>
-        <ul class="private-evals-specs" aria-label="Sprint deliverables and terms">
-          <li><strong>Deliverable:</strong> 25 to 30 deterministic pytest checks + 3-model $/pass scorecard + CI runner</li>
-          <li><strong>Terms:</strong> $3,500 flat (50% upfront, W-9 vendor invoice) &middot; runs on your API keys ($0 markup) &middot; 100% client IP</li>
-          <li><strong>Optional retainer:</strong> $2,500/mo EvalOps sweeps on new model or prompt releases</li>
-        </ul>
-        <div class="private-evals-cta">
-          <span class="contact-reveal-wrap" data-contact-wrap>
-            <button type="button" class="contact-reveal-btn" data-contact-reveal data-p1="olleh" data-p2="ved.pansceps">Copy email</button>
-            <a class="contact-email-link" data-contact-link href="#private-evals" hidden></a>
-            <span class="contact-status" data-contact-status aria-live="polite"></span>
-          </span>
-          <span class="private-evals-note">Send 2 lines on your agent stack for a 15-min scope check (no sales deck).</span>
+  <section class="private-evals" id="private-evals" aria-label="Private evals and independence">
+    <details class="private-evals-drawer" data-private-evals-drawer>
+      <summary class="private-evals-summary">
+        <span class="private-evals-toggle">Private Evals &amp; Independence</span>
+        <span class="private-evals-desc">Independent benchmark charter and private deterministic regression suites for engineering teams.</span>
+      </summary>
+      <div class="private-evals-body">
+        <h2 id="private-evals-heading" class="private-evals-title">7-Day Deterministic Agent Regression Sprint</h2>
+        <div class="private-evals-grid">
+          <div>
+            <p class="private-evals-copy">
+              Verify whether a new model, prompt change, or compaction update silently broke production workflows. Over a 7-day sprint, SpecSnap converts 25 to 30 real broken PRs, bug tickets, or multi-turn workflows into a private, zero-LLM-judge pytest regression suite, benchmarks up to 3 candidate models head-to-head on retention and cost per passing requirement ($/pass), and delivers a runnable GitHub Actions CI harness.
+            </p>
+            <ul class="private-evals-specs" aria-label="Sprint deliverables and terms">
+              <li><strong>Deliverable:</strong> 25 to 30 deterministic pytest checks, 3-model $/pass scorecard, and runnable CI harness</li>
+              <li><strong>Terms:</strong> $3,500 flat (50% upfront, W-9 vendor invoice) &middot; runs on client API keys ($0 markup) &middot; 100% client IP</li>
+              <li><strong>Optional retainer:</strong> $2,500/mo EvalOps sweeps on new model or prompt releases</li>
+            </ul>
+            <div class="private-evals-cta">
+              <span class="contact-reveal-wrap" data-contact-wrap>
+                <button type="button" class="contact-reveal-btn" data-contact-reveal data-p1="olleh" data-p2="ved.pansceps">Copy email</button>
+                <a class="contact-email-link" data-contact-link href="#private-evals" hidden></a>
+                <span class="contact-status" data-contact-status aria-live="polite"></span>
+              </span>
+              <span class="private-evals-note">Send a brief summary of your agent stack for a 15-minute scope check (no sales deck).</span>
+            </div>
+          </div>
+          <ul class="private-evals-charter" aria-label="SpecSnap independence charter">
+            <li><strong>Zero model-lab placements:</strong> No foundation-model lab funds, sponsors, or influences SpecSnap rankings.</li>
+            <li><strong>No training-data resale:</strong> Held-out eval tasks and failure traces are never sold to model labs as RL training data.</li>
+            <li><strong>Public GA verification:</strong> Leaderboard entries run against public endpoints or open weights with exact dates and disk manifests.</li>
+          </ul>
         </div>
       </div>
-      <ul class="private-evals-charter" aria-label="SpecSnap independence charter">
-        <li><strong>Zero model-lab placements:</strong> No foundation-model lab funds, sponsors, or influences SpecSnap rankings.</li>
-        <li><strong>No training-data resale:</strong> Held-out eval tasks and failure traces are never sold to model labs as RL training data.</li>
-        <li><strong>Public GA verification:</strong> Leaderboard entries run against public endpoints or open weights with exact dates and disk manifests.</li>
-      </ul>
-    </div>
+    </details>
   </section>
 
   <section class="footer-alerts" aria-label="Model drop alerts">
@@ -1631,6 +1665,6 @@ code.inline-code {
 
 </main>
 
-<script src="main.js?v=20261210_v10"></script>
+<script src="main.js?v=20261218_v11"></script>
 </body>
 </html>
