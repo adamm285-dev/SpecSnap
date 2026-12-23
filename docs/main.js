@@ -219,6 +219,79 @@ function renderSyntheticTable() {
   if (!container) return;
 
   if (state.tableTierFilter === "summary") {
+    if (state.tableModelFilter !== "all") {
+      const m = DATA.models.find((x) => x.id === state.tableModelFilter);
+      if (m) {
+        const tierOrder = [4, 3, 2, 1];
+        const mRuns = tierOrder.map((t) => findRun(t, m.id)).filter(Boolean);
+        const sumRaw = mRuns.reduce((acc, r) => acc + r.raw, 0);
+        const sumNet = mRuns.reduce((acc, r) => acc + r.net, 0);
+        const sumTokens = mRuns.reduce((acc, r) => acc + r.tokens, 0);
+        const sumTurns = mRuns.reduce((acc, r) => acc + r.turnsTotal, 0);
+        const isEst = mRuns.some((r) => Boolean(r.tokensEst));
+        const unit = m.id === "grok" ? "calls" : "turns";
+        const weightedTes = mRuns.reduce((acc, r) => acc + r.tes * r.maxReqs, 0) / 70.0;
+        const overallId = `overall-${m.id}`;
+        const isOverallSel = state.selectedRunId === overallId;
+
+        let html = `
+          <table class="cad-table">
+            <thead>
+              <tr>
+                <th>Tier (${m.name})</th>
+                <th class="center-col">Outcome</th>
+                <th class="center-col">Raw Retained</th>
+                <th class="center-col">Net Retained</th>
+                <th class="num-col">TES</th>
+                <th>Turns or Calls</th>
+                <th class="num-col">Context Tokens</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        mRuns.forEach((r) => {
+          const cls = scoreClass(r.net, r.maxReqs);
+          const isSel = r.id === state.selectedRunId;
+          const rawPct = ((r.raw / r.maxReqs) * 100).toFixed(1);
+          const netPct = ((r.net / r.maxReqs) * 100).toFixed(1);
+          html += `
+            <tr class="data-row ${isSel ? "selected" : ""}" data-run-id="${r.id}">
+              <td><code>${r.tierName}</code></td>
+              <td class="center-col"><span class="score-pill low">${r.outcome}</span></td>
+              <td class="center-col">${r.raw} / ${r.maxReqs} (${rawPct}%)</td>
+              <td class="center-col"><span class="score-pill ${cls}">${r.net} / ${r.maxReqs} (${netPct}%)</span></td>
+              <td class="num-col">${r.tes.toFixed(1)}%</td>
+              <td>${r.turnsLabel}</td>
+              <td class="num-col">${fmtTokens(r.tokens, r.tokensEst)}</td>
+            </tr>
+          `;
+        });
+
+        const totCls = scoreClass(sumNet, 70);
+        html += `
+          <tr class="data-row ${isOverallSel ? "selected" : ""}" data-run-id="${overallId}">
+            <td style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);"><strong>Overall (of 70)</strong></td>
+            <td class="center-col" style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);"><span class="score-pill low">FAIL</span></td>
+            <td class="center-col" style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);">${sumRaw} / 70 (${((sumRaw / 70) * 100).toFixed(1)}%)</td>
+            <td class="center-col" style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);"><span class="score-pill ${totCls}">${sumNet} / 70 (${((sumNet / 70) * 100).toFixed(1)}%)</span></td>
+            <td class="num-col" style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);">${weightedTes.toFixed(1)}%</td>
+            <td style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);">${sumTurns} ${unit}</td>
+            <td class="num-col" style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);">${fmtTokens(sumTokens, isEst)}</td>
+          </tr>
+        `;
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+        container.querySelectorAll("tr.data-row").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            selectRunById(tr.getAttribute("data-run-id"));
+          });
+        });
+        return;
+      }
+    }
+
     const tiers = [
       { t: 1, max: 2 },
       { t: 2, max: 8 },
@@ -247,7 +320,7 @@ function renderSyntheticTable() {
         <thead>
           <tr>
             <th>Tier</th>
-            ${models.map((m) => `<th class="center-col">${m.name}</th>`).join("")}
+            ${models.map((m) => `<th class="center-col" data-run-id="overall-${m.id}" style="cursor:pointer;">${m.name}</th>`).join("")}
           </tr>
         </thead>
         <tbody>
@@ -287,7 +360,7 @@ function renderSyntheticTable() {
     };
 
     html += `
-      <tr class="data-row" data-row-default="overall-carbon">
+      <tr class="data-row" data-row-default="overall-${models[0] ? models[0].id : "codex_6_2"}">
         <td style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);"><strong>Overall</strong> (of 70)</td>
         ${models.map((m) => renderTotCell(sumModel(m.id), m.id)).join("")}
       </tr>
@@ -296,10 +369,10 @@ function renderSyntheticTable() {
     html += `</tbody></table>`;
     container.innerHTML = html;
 
-    container.querySelectorAll("td[data-run-id]").forEach((td) => {
-      td.addEventListener("click", (e) => {
+    container.querySelectorAll("[data-run-id]").forEach((el) => {
+      el.addEventListener("click", (e) => {
         e.stopPropagation();
-        selectRunById(td.getAttribute("data-run-id"));
+        selectRunById(el.getAttribute("data-run-id"));
       });
     });
     // Also allow clicking the row header cell to select the first model in that row
@@ -457,10 +530,12 @@ function selectRunById(runId, opts = {}) {
   renderHeroLeaderboard();
   renderSyntheticTable();
 
-  if (opts.fromHeroBar) {
+  if (opts.fromHeroBar || opts.pulseInspector) {
     const inspCard = document.querySelector(".inspector-card");
     if (inspCard) {
-      inspCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (opts.fromHeroBar) {
+        inspCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
       inspCard.classList.remove("flash-focus");
       void inspCard.offsetWidth;
       inspCard.classList.add("flash-focus");
@@ -502,12 +577,29 @@ document.querySelectorAll("[data-exp-tab]").forEach((btn) => {
 });
 
 // Table Filter Tabs
+function syncSelectionToFilters() {
+  if (state.tableModelFilter === "all") {
+    renderSyntheticTable();
+    return;
+  }
+  if (state.tableTierFilter === "summary") {
+    selectRunById(`overall-${state.tableModelFilter}`, { pulseInspector: true });
+    return;
+  }
+  const run = findRun(Number(state.tableTierFilter), state.tableModelFilter);
+  if (run) {
+    selectRunById(run.id, { pulseInspector: true });
+  } else {
+    renderSyntheticTable();
+  }
+}
+
 document.querySelectorAll("#tier-filter-tabs .tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#tier-filter-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     state.tableTierFilter = btn.getAttribute("data-tier-filter");
-    renderSyntheticTable();
+    syncSelectionToFilters();
   });
 });
 
@@ -516,7 +608,7 @@ document.querySelectorAll("#model-filter-tabs .pill-btn").forEach((btn) => {
     document.querySelectorAll("#model-filter-tabs .pill-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     state.tableModelFilter = btn.getAttribute("data-model-filter");
-    renderSyntheticTable();
+    syncSelectionToFilters();
   });
 });
 
