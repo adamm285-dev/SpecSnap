@@ -11,10 +11,15 @@ const state = {
   lbTier: "all",              // "all" | 4 | 3 | 2 | 1 (Hero Podium Tier)
   lbView: "top",              // "top" | "labs"
   lbShowAll: false,           // collapsed lower field by default
+  trophyMode: "live",         // "live" | "memorial"
   tableTierFilter: "summary", // "summary" | "4" | "3" | "2" | "1"
   selectedModels: new Set(),  // empty = All Models; >= 1 = multi-select compare
   selectedRunId: "t4-gemini"
 };
+
+let currentLeaderItem = null;
+let currentLeaderScope = { label: "OVERALL LEADER", maxReqs: 70 };
+let seasonChampionItem = null;
 
 // ================= FORMAT HELPERS =================
 function fmtInt(n) {
@@ -148,6 +153,15 @@ function renderHeroLeaderboard() {
     return;
   }
 
+  currentLeaderItem = items[0];
+  currentLeaderScope = {
+    label: isOverall ? "OVERALL #1 LEADER" : `TIER ${tierNum} #1 LEADER`,
+    maxReqs
+  };
+  if (isOverall && state.lbView === "top" && !seasonChampionItem) {
+    seasonChampionItem = items[0];
+  }
+
   const maxTokens = Math.max(...items.map((x) => x.tokens || 0), 1);
   const topScore = items[0].net;
   const goldGroup = items.filter((x) => x.net === topScore);
@@ -164,19 +178,25 @@ function renderHeroLeaderboard() {
     }
   }
 
+  const TROPHY_ICON_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`;
+
   const renderCard = (item, rankNum, isFirstInTie) => {
     const pct = maxReqs > 0 ? ((item.net / maxReqs) * 100).toFixed(1) : "0.0";
     const tokPct = Math.max(4, Math.min(100, ((item.tokens || 0) / maxTokens) * 100));
     const isSel = state.selectedRunId === item.runId || (item.altRunId && state.selectedRunId === item.altRunId);
+    const isLeader = rankNum === 1;
     const rankLabel = isFirstInTie ? `#${rankNum} · Fewest Tokens` : `#${rankNum}`;
+    const metaLeft = isLeader
+      ? `<span style="display:inline-flex;align-items:center;gap:6px;"><span>${rankLabel}</span><button type="button" class="trophy-pill-btn" data-open-trophy="1" title="View shareable #1 Leader Trophy Card">${TROPHY_ICON_SVG}<span>Trophy</span></button></span>`
+      : `<span>${rankLabel}</span>`;
     return `
-      <div class="podium-card ${isSel ? "selected" : ""}" data-lb-run="${item.runId}" role="button" tabindex="0">
+      <div class="podium-card ${isSel ? "selected" : ""} ${isLeader ? "is-leader-trophy" : ""}" data-lb-run="${item.runId}" role="button" tabindex="0">
         <div class="podium-card-top">
           <span class="podium-model-name">${item.m.name}</span>
           <span class="lab-chip lab-${item.lab.id}">${item.lab.name}</span>
         </div>
         <div class="podium-card-meta">
-          <span>${rankLabel}</span>
+          ${metaLeft}
           <span><strong style="color:var(--ink);">${item.net}/${maxReqs}</strong> (${pct}%) · TES ${item.tes.toFixed(1)}%</span>
         </div>
         <div class="tok-bar-wrap" title="${fmtTokens(item.tokens, item.tokensEst)} context tokens">
@@ -203,43 +223,43 @@ function renderHeroLeaderboard() {
     : (goldGroup.length > 1 ? `${goldGroup.length} TIED · SORTED BY FEWEST TOKENS` : "TOP SCORE");
   const renderPodiumSeasonCap = () => `
     <div class="podium-season-cap" aria-hidden="true">
-      <svg class="cap-winter" viewBox="0 0 800 26" preserveAspectRatio="none">
-        <path d="M0,12 C55,2 105,15 170,8 C240,1 300,13 380,6 C460,0 520,14 600,7 C675,1 740,12 800,8 L800,15 C740,18 675,12 600,16 C520,21 460,11 380,15 C300,20 240,12 170,16 C105,21 55,12 0,16 Z" fill="#D8EEFF" opacity="0.88"/>
-        <path d="M0,10 C55,0 105,13 170,6 C240,-1 300,11 380,4 C460,-2 520,12 600,5 C675,-1 740,10 800,6 L800,12 C740,15 675,8 600,13 C520,18 460,8 380,12 C300,17 240,8 170,13 C105,18 55,9 0,13 Z" fill="#F8FCFF"/>
-        <polygon points="92,14 98,14 95,25" fill="#BAE6FD" opacity="0.82"/>
-        <polygon points="248,11 255,11 251,23" fill="#E0F2FE" opacity="0.85"/>
-        <polygon points="462,10 468,10 465,24" fill="#BAE6FD" opacity="0.80"/>
-        <polygon points="658,12 664,12 661,22" fill="#E0F2FE" opacity="0.82"/>
+      <svg class="cap-winter" viewBox="0 0 820 42" preserveAspectRatio="none">
+        <path d="M1,35 C0,22 0,12 3,5 C6,2 10,1 14,2 C68,0 130,8 205,4 C285,0 350,8 420,4 C495,0 565,8 640,4 C710,0 765,7 806,2 C810,1 814,2 817,5 C820,12 820,22 819,35 L813,34 C812,22 810,15 802,12 C740,14 685,11 640,14 C565,16 495,11 420,15 C350,16 285,11 205,15 C130,16 68,11 18,12 C10,15 8,22 7,34 Z" fill="#CFE9FF" opacity="0.92"/>
+        <path d="M2,29 C1,19 1,11 4,5 C7,2 11,1 15,2 C68,0 130,6 205,2 C285,-1 350,6 420,2 C495,-1 565,6 640,2 C710,-1 765,5 805,2 C809,1 813,2 816,5 C819,11 819,19 818,29 L813,28 C812,19 810,13 803,10 C740,12 685,9 640,12 C565,13 495,9 420,12 C350,13 285,9 205,12 C130,13 68,9 17,10 C10,13 8,19 7,28 Z" fill="#F8FCFF"/>
+        <polygon points="2,33 6,33 4,41" fill="#BAE6FD" opacity="0.85"/>
+        <polygon points="232,12 238,12 235,23" fill="#E0F2FE" opacity="0.85"/>
+        <polygon points="412,12 418,12 415,24" fill="#BAE6FD" opacity="0.82"/>
+        <polygon points="582,12 588,12 585,22" fill="#E0F2FE" opacity="0.85"/>
+        <polygon points="814,33 818,33 816,41" fill="#BAE6FD" opacity="0.85"/>
       </svg>
-      <svg class="cap-spring" viewBox="0 0 800 26" preserveAspectRatio="xMidYMin meet">
-        <path d="M12,11 Q140,4 280,11 T560,10 T788,11" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
-        <ellipse cx="90" cy="8" rx="8" ry="3.5" transform="rotate(-18 90 8)" fill="#10B981"/>
-        <ellipse cx="235" cy="11" rx="7" ry="3" transform="rotate(15 235 11)" fill="#34D399"/>
-        <ellipse cx="430" cy="8" rx="8" ry="3.5" transform="rotate(-14 430 8)" fill="#10B981"/>
-        <ellipse cx="620" cy="10" rx="7" ry="3" transform="rotate(20 620 10)" fill="#34D399"/>
-        <circle cx="155" cy="7" r="4" fill="#F9A8D4"/><circle cx="155" cy="7" r="1.5" fill="#FDE68A"/>
-        <circle cx="345" cy="9" r="3.8" fill="#C4B5FD"/><circle cx="345" cy="9" r="1.4" fill="#FDE68A"/>
-        <circle cx="525" cy="7" r="4" fill="#FDE68A"/><circle cx="525" cy="7" r="1.5" fill="#FB7185"/>
-        <circle cx="705" cy="9" r="3.8" fill="#F9A8D4"/><circle cx="705" cy="9" r="1.4" fill="#FDE68A"/>
+      <svg class="cap-spring" viewBox="0 0 820 42" preserveAspectRatio="none">
+        <path d="M2,28 C2,17 4,11 14,8 Q160,4 310,9 T610,8 T806,8 C816,11 818,17 818,28" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/>
+        <ellipse cx="7" cy="21" rx="5" ry="2.6" transform="rotate(-68 7 21)" fill="#10B981"/>
+        <ellipse cx="145" cy="7" rx="7" ry="3" transform="rotate(-14 145 7)" fill="#10B981"/>
+        <ellipse cx="360" cy="8" rx="7" ry="3" transform="rotate(14 360 8)" fill="#34D399"/>
+        <ellipse cx="595" cy="7" rx="7" ry="3" transform="rotate(-12 595 7)" fill="#10B981"/>
+        <ellipse cx="813" cy="21" rx="5" ry="2.6" transform="rotate(68 813 21)" fill="#10B981"/>
+        <circle cx="10" cy="11" r="3.6" fill="#F9A8D4"/><circle cx="10" cy="11" r="1.3" fill="#FDE68A"/>
+        <circle cx="255" cy="7" r="3.8" fill="#C4B5FD"/><circle cx="255" cy="7" r="1.4" fill="#FDE68A"/>
+        <circle cx="485" cy="7" r="3.8" fill="#FDE68A"/><circle cx="485" cy="7" r="1.4" fill="#FB7185"/>
+        <circle cx="810" cy="11" r="3.6" fill="#F9A8D4"/><circle cx="810" cy="11" r="1.3" fill="#FDE68A"/>
       </svg>
-      <svg class="cap-summer" viewBox="0 0 800 26" preserveAspectRatio="xMidYMin meet">
-        <line x1="24" y1="10" x2="776" y2="10" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
-        <path d="M120,2 L122,7 L127,9 L122,11 L120,16 L118,11 L113,9 L118,7 Z" fill="#FDE047"/>
-        <path d="M295,1 L297,5 L301,7 L297,9 L295,13 L293,9 L289,7 L293,5 Z" fill="#FB7185"/>
-        <path d="M475,2 L477,6 L481,8 L477,10 L475,14 L473,10 L469,8 L473,6 Z" fill="#FBBF24"/>
-        <path d="M665,1 L667,5 L671,7 L667,9 L665,13 L663,9 L659,7 L663,5 Z" fill="#FDE047"/>
-        <circle cx="205" cy="7" r="2.2" fill="#FDE047" opacity="0.9"/>
-        <circle cx="390" cy="6" r="2.5" fill="#FB7185" opacity="0.85"/>
-        <circle cx="580" cy="8" r="2.2" fill="#FBBF24" opacity="0.9"/>
+      <svg class="cap-summer" viewBox="0 0 820 42" preserveAspectRatio="none">
+        <path d="M2,24 C2,14 5,10 14,8 L806,8 C815,10 818,14 818,24" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+        <path d="M10,5 L11.5,9 L15,10.5 L11.5,12 L10,16 L8.5,12 L5,10.5 L8.5,9 Z" fill="#FDE047"/>
+        <path d="M225,2 L227,6 L231,8 L227,10 L225,14 L223,10 L219,8 L223,6 Z" fill="#FB7185"/>
+        <path d="M440,1 L442,5 L446,7 L442,9 L440,13 L438,9 L434,7 L438,5 Z" fill="#FBBF24"/>
+        <path d="M645,2 L647,6 L651,8 L647,10 L645,14 L643,10 L639,8 L643,6 Z" fill="#FDE047"/>
+        <path d="M810,5 L811.5,9 L815,10.5 L811.5,12 L810,16 L808.5,12 L805,10.5 L808.5,9 Z" fill="#FDE047"/>
       </svg>
-      <svg class="cap-fall" viewBox="0 0 800 26" preserveAspectRatio="xMidYMin meet">
-        <path d="M78,12 C74,5 82,1 88,6 C93,1 98,7 91,13 C86,15 81,14 78,12 Z" fill="#F59E0B" transform="rotate(-14 85 10)"/>
-        <path d="M185,11 C180,4 190,0 195,6 C201,1 206,8 198,13 C192,15 188,14 185,11 Z" fill="#EA580C" transform="rotate(18 192 9)"/>
-        <path d="M305,12 C300,5 309,1 315,6 C320,2 325,8 317,13 C312,15 308,14 305,12 Z" fill="#DC2626" transform="rotate(-8 312 10)"/>
-        <path d="M420,10 C416,3 425,0 430,5 C436,1 440,7 433,12 C427,14 423,13 420,10 Z" fill="#FBBF24" transform="rotate(12 427 9)"/>
-        <path d="M535,12 C530,5 539,1 545,6 C551,2 555,8 548,13 C542,15 538,14 535,12 Z" fill="#D97706" transform="rotate(-20 542 10)"/>
-        <path d="M645,11 C641,4 650,0 655,6 C661,1 666,8 658,13 C652,15 648,14 645,11 Z" fill="#EA580C" transform="rotate(15 652 9)"/>
-        <path d="M725,12 C721,5 730,1 735,6 C741,2 745,8 738,13 C732,15 728,14 725,12 Z" fill="#DC2626" transform="rotate(-12 732 10)"/>
+      <svg class="cap-fall" viewBox="0 0 820 42" preserveAspectRatio="none">
+        <path d="M2,27 C2,16 5,10 14,8 L806,8 C815,10 818,16 818,27" fill="none" stroke="#D97706" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+        <path d="M4,20 C1,14 8,10 12,15 C16,11 20,16 14,21 C10,23 6,22 4,20 Z" fill="#F59E0B" transform="rotate(-35 11 18)"/>
+        <path d="M135,10 C131,3 140,0 145,5 C151,1 155,7 148,12 C142,14 138,13 135,10 Z" fill="#EA580C" transform="rotate(14 142 8)"/>
+        <path d="M295,11 C291,4 300,1 305,6 C311,2 315,8 308,13 C302,15 298,14 295,11 Z" fill="#DC2626" transform="rotate(-10 302 9)"/>
+        <path d="M445,10 C441,3 450,0 455,5 C461,1 465,7 458,12 C452,14 448,13 445,10 Z" fill="#FBBF24" transform="rotate(12 452 8)"/>
+        <path d="M605,11 C601,4 610,1 615,6 C621,2 625,8 618,13 C612,15 608,14 605,11 Z" fill="#D97706" transform="rotate(-16 612 9)"/>
+        <path d="M804,20 C801,14 808,10 812,15 C816,11 820,16 814,21 C810,23 806,22 804,20 Z" fill="#EA580C" transform="rotate(35 811 18)"/>
       </svg>
     </div>
   `;
@@ -316,6 +336,13 @@ function renderHeroLeaderboard() {
       renderHeroLeaderboard();
     });
   }
+
+  body.querySelectorAll("[data-open-trophy]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openTrophyModal("live");
+    });
+  });
 
   body.querySelectorAll("[data-lb-run]").forEach((row) => {
     row.addEventListener("click", () => {
@@ -771,6 +798,245 @@ document.querySelectorAll("#model-filter-tabs .pill-btn").forEach((btn) => {
 });
 
 updateCompareBar();
+
+// ================= TROPHY CARD MODAL & PNG EXPORT =================
+function getTrophyContext() {
+  const isMemorial = state.trophyMode === "memorial";
+  const item = isMemorial ? (seasonChampionItem || currentLeaderItem) : currentLeaderItem;
+  if (!item) return null;
+  const maxReqs = isMemorial ? 70 : currentLeaderScope.maxReqs;
+  const pct = maxReqs > 0 ? ((item.net / maxReqs) * 100).toFixed(1) : "0.0";
+  const stamp = isMemorial
+    ? "SEASON 1 CHAMPION · SEED-1001 ARCHIVE"
+    : `SEASON 1 (SEED-1001) · ${currentLeaderScope.label}`;
+  const plaque = isMemorial
+    ? `Awarded to ${item.lab.name} for finishing #1 in Season 1 (Seed-1001): ${item.net}/${maxReqs} sprint specs retained at the lowest context token cost (${fmtCompactTokens(item.tokens, item.tokensEst)} tok).`
+    : "";
+  return { isMemorial, item, maxReqs, pct, stamp, plaque };
+}
+
+function renderTrophyModal() {
+  const body = document.getElementById("trophy-card-body");
+  const statusEl = document.getElementById("trophy-action-status");
+  if (!body) return;
+  if (statusEl) statusEl.textContent = "";
+
+  document.querySelectorAll("[data-trophy-mode]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-trophy-mode") === state.trophyMode);
+  });
+
+  const ctx = getTrophyContext();
+  if (!ctx) return;
+  const { isMemorial, item, maxReqs, pct, stamp, plaque } = ctx;
+
+  body.innerHTML = `
+    <div class="trophy-card-foil">
+      <div class="trophy-stamp" id="trophy-modal-title">${stamp}</div>
+      <div class="trophy-medallion">
+        <img src="assets/trophies/winter-snowglobe.webp?v=20261228_t1" alt="Winter Observatory Snow Globe Trophy">
+      </div>
+      <h2 class="trophy-model-title">${item.m.name}</h2>
+      <span class="trophy-sub-badge">${item.lab.name} · ${isMemorial ? "Season 1 Memorial" : "Tiebreaker: Fewest Tokens"}</span>
+      <div class="trophy-stats-grid">
+        <div class="trophy-stat-box">
+          <div class="trophy-stat-k">Net Retained</div>
+          <div class="trophy-stat-v">${item.net}/${maxReqs} (${pct}%)</div>
+        </div>
+        <div class="trophy-stat-box">
+          <div class="trophy-stat-k">Weighted TES</div>
+          <div class="trophy-stat-v">${item.tes.toFixed(1)}%</div>
+        </div>
+        <div class="trophy-stat-box">
+          <div class="trophy-stat-k">Context Tokens</div>
+          <div class="trophy-stat-v">${fmtCompactTokens(item.tokens, item.tokensEst)}</div>
+        </div>
+      </div>
+      ${plaque ? `<div class="trophy-plaque">${plaque}</div>` : ""}
+    </div>
+  `;
+}
+
+function openTrophyModal(mode) {
+  const dialog = document.getElementById("trophy-modal");
+  if (!dialog) return;
+  if (mode) state.trophyMode = mode;
+  renderTrophyModal();
+  if (!dialog.open) dialog.showModal();
+}
+
+function downloadTrophyPng() {
+  const ctxInfo = getTrophyContext();
+  const statusEl = document.getElementById("trophy-action-status");
+  if (!ctxInfo) return;
+  const { isMemorial, item, maxReqs, pct, stamp, plaque } = ctxInfo;
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const c = canvas.getContext("2d");
+
+    const bg = c.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#0D172B");
+    bg.addColorStop(0.55, "#070D1B");
+    bg.addColorStop(1, "#04070F");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, W, H);
+
+    c.strokeStyle = "rgba(251, 191, 36, 0.55)";
+    c.lineWidth = 4;
+    c.strokeRect(36, 36, W - 72, H - 72);
+    c.strokeStyle = "rgba(254, 243, 199, 0.14)";
+    c.lineWidth = 1.5;
+    c.strokeRect(52, 52, W - 104, H - 104);
+
+    c.textAlign = "center";
+    c.fillStyle = "#FDE68A";
+    c.font = "700 24px 'JetBrains Mono', monospace";
+    c.fillText(stamp, W / 2, 128);
+
+    const cx = W / 2;
+    const cy = 415;
+    const r = 215;
+    c.save();
+    c.beginPath();
+    c.arc(cx, cy, r + 8, 0, Math.PI * 2);
+    c.fillStyle = "#FBBF24";
+    c.fill();
+    c.beginPath();
+    c.arc(cx, cy, r, 0, Math.PI * 2);
+    c.clip();
+    c.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+    c.restore();
+
+    c.fillStyle = "#F8FAFC";
+    c.font = "700 44px 'IBM Plex Sans', sans-serif";
+    c.fillText(item.m.name, W / 2, 720);
+
+    c.fillStyle = "#BAE6FD";
+    c.font = "600 24px 'JetBrains Mono', monospace";
+    c.fillText(`${item.lab.name}  ·  ${isMemorial ? "Season 1 Champion" : "Tiebreaker: Fewest Tokens"}`, W / 2, 772);
+
+    const stats = [
+      ["NET RETAINED", `${item.net}/${maxReqs} (${pct}%)`],
+      ["WEIGHTED TES", `${item.tes.toFixed(1)}%`],
+      ["CONTEXT TOKENS", fmtCompactTokens(item.tokens, item.tokensEst)]
+    ];
+    const boxW = 290;
+    const gap = 28;
+    const startX = (W - (boxW * 3 + gap * 2)) / 2;
+    stats.forEach(([k, v], idx) => {
+      const bx = startX + idx * (boxW + gap);
+      const by = 835;
+      c.fillStyle = "rgba(15, 23, 42, 0.85)";
+      c.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      c.lineWidth = 2;
+      c.fillRect(bx, by, boxW, 130);
+      c.strokeRect(bx, by, boxW, 130);
+      c.fillStyle = "#94A3B8";
+      c.font = "600 18px 'JetBrains Mono', monospace";
+      c.fillText(k, bx + boxW / 2, by + 44);
+      c.fillStyle = "#F8FAFC";
+      c.font = "700 30px 'JetBrains Mono', monospace";
+      c.fillText(v, bx + boxW / 2, by + 94);
+    });
+
+    if (plaque) {
+      c.fillStyle = "rgba(251, 191, 36, 0.10)";
+      c.strokeStyle = "rgba(251, 191, 36, 0.40)";
+      c.fillRect(88, 1015, W - 176, 135);
+      c.strokeRect(88, 1015, W - 176, 135);
+      c.fillStyle = "#FEF3C7";
+      c.font = "500 22px 'IBM Plex Sans', sans-serif";
+      const words = plaque.split(" ");
+      let line = "";
+      let ly = 1062;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (c.measureText(test).width > W - 240) {
+          c.fillText(line, W / 2, ly);
+          line = w;
+          ly += 34;
+        } else {
+          line = test;
+        }
+      }
+      if (line) c.fillText(line, W / 2, ly);
+    }
+
+    c.fillStyle = "#64748B";
+    c.font = "600 20px 'JetBrains Mono', monospace";
+    c.fillText("VERIFIED ZERO-LLM PYTEST  ·  SPECSNAP.DEV", W / 2, 1265);
+
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = `specsnap-trophy-${item.m.id}-${isMemorial ? "season1" : "leader"}.png`;
+    a.click();
+    if (statusEl) statusEl.textContent = "Saved 1080x1350 PNG trophy card.";
+  };
+  img.onerror = () => {
+    if (statusEl) statusEl.textContent = "Could not load trophy artwork for PNG export.";
+  };
+  img.src = "assets/trophies/winter-snowglobe.png?v=20261228_t1";
+}
+
+(function initTrophyModal() {
+  const dialog = document.getElementById("trophy-modal");
+  if (!dialog) return;
+
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      const isDialogContent = (
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width
+      );
+      if (isDialogContent) return;
+      dialog.close();
+    });
+  }
+
+  document.querySelectorAll("[data-trophy-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.trophyMode = btn.getAttribute("data-trophy-mode") || "live";
+      renderTrophyModal();
+    });
+  });
+
+  const xBtn = document.getElementById("trophy-x-btn");
+  const closeBtn = document.getElementById("trophy-close-btn");
+  if (xBtn) xBtn.addEventListener("click", () => dialog.close());
+  if (closeBtn) closeBtn.addEventListener("click", () => dialog.close());
+
+  const dlBtn = document.getElementById("trophy-download-png");
+  if (dlBtn) dlBtn.addEventListener("click", downloadTrophyPng);
+
+  const copyBtn = document.getElementById("trophy-copy-text");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      const ctxInfo = getTrophyContext();
+      const statusEl = document.getElementById("trophy-action-status");
+      if (!ctxInfo) return;
+      const { isMemorial, item, maxReqs, pct } = ctxInfo;
+      const text = isMemorial
+        ? `SpecSnap Season 1 Champion (Seed-1001): ${item.m.name} (${item.lab.name}) finished #1 with ${item.net}/${maxReqs} (${pct}%) sprint specs retained at ${fmtCompactTokens(item.tokens, item.tokensEst)} context tokens. https://specsnap.dev`
+        : `SpecSnap #1 Leader: ${item.m.name} (${item.lab.name}) leads with ${item.net}/${maxReqs} (${pct}%) sprint specs retained at ${fmtCompactTokens(item.tokens, item.tokensEst)} context tokens. https://specsnap.dev`;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (statusEl) statusEl.textContent = "Copied share text to clipboard.";
+      } catch (_) {
+        if (statusEl) statusEl.textContent = "Clipboard unavailable in this browser.";
+      }
+    });
+  }
+})();
 
 // ================= INITIALIZE =================
 renderHeroLeaderboard();

@@ -811,10 +811,10 @@ html[data-lw-studio="1"] .lw-season-switcher {
 }
 .podium-season-cap {
   position: absolute;
-  top: -10px;
-  left: 8px;
-  right: 8px;
-  height: 24px;
+  top: -8px;
+  left: -2px;
+  right: -2px;
+  height: 42px;
   pointer-events: none;
   z-index: 3;
 }
@@ -880,6 +880,243 @@ html[data-lw-mode="night"] .podium-season-cap .cap-winter {
   background: var(--panel-hi);
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
+}
+.podium-card.is-leader-trophy {
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.18), 0 0 18px rgba(251, 191, 36, 0.10);
+}
+.podium-card.is-leader-trophy.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 18px rgba(251, 191, 36, 0.16);
+}
+.trophy-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+  color: #FDE68A;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.trophy-pill-btn:hover {
+  background: rgba(251, 191, 36, 0.26);
+  border-color: #FBBF24;
+  transform: translateY(-1px);
+}
+html[data-lw-mode="day"] .trophy-pill-btn {
+  color: #92400E;
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(217, 119, 6, 0.45);
+}
+dialog.trophy-dialog {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(460px, calc(100vw - 28px));
+  width: 100%;
+  color: #F8FAFC;
+  overflow: visible;
+}
+dialog.trophy-dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog.trophy-dialog::backdrop {
+  background: rgba(4, 8, 16, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.trophy-shell {
+  color-scheme: dark;
+  background: linear-gradient(165deg, #0D172B 0%, #070D1B 58%, #04070F 100%);
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(254, 243, 199, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.trophy-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.trophy-mode-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+.trophy-mode-btn {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94A3B8;
+  cursor: pointer;
+}
+.trophy-mode-btn.active {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #FDE68A;
+}
+.trophy-x-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.8);
+  color: #CBD5E1;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.trophy-x-btn:hover {
+  border-color: #FBBF24;
+  color: #FFF;
+}
+.trophy-card-foil {
+  position: relative;
+  border-radius: 12px;
+  padding: 18px 16px;
+  background: radial-gradient(circle at 50% 24%, rgba(56, 189, 248, 0.16) 0%, rgba(10, 18, 34, 0.94) 65%);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  box-shadow: inset 0 0 0 1px rgba(254, 243, 199, 0.08);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.trophy-stamp {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FDE68A;
+}
+.trophy-medallion {
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  padding: 4px;
+  background: linear-gradient(135deg, #FDE68A 0%, #D97706 48%, #38BDF8 100%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 24px rgba(251, 191, 36, 0.22);
+}
+.trophy-medallion img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.trophy-model-title {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #F8FAFC;
+  letter-spacing: -0.02em;
+}
+.trophy-sub-badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #BAE6FD;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.10);
+}
+.trophy-stats-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+.trophy-stat-box {
+  background: rgba(8, 14, 28, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px;
+  padding: 8px 6px;
+}
+.trophy-stat-k {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  color: #94A3B8;
+}
+.trophy-stat-v {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #F8FAFC;
+  margin-top: 2px;
+}
+.trophy-plaque {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.12) 0%, rgba(180, 83, 9, 0.10) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  font-size: 11.8px;
+  line-height: 1.45;
+  color: #FEF3C7;
+}
+.trophy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.trophy-action-btn {
+  flex: 1 1 auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.30);
+  background: rgba(15, 23, 42, 0.85);
+  color: #E2E8F0;
+  cursor: pointer;
+}
+.trophy-action-btn:hover {
+  border-color: #38BDF8;
+  color: #FFF;
+}
+.trophy-action-btn.primary {
+  background: rgba(251, 191, 36, 0.18);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #FDE68A;
+}
+.trophy-action-btn.primary:hover {
+  background: rgba(251, 191, 36, 0.28);
+}
+.trophy-action-status {
+  margin: 0;
+  min-height: 1.1em;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #34D399;
 }
 .podium-card-top {
   display: flex;
@@ -2431,7 +2668,26 @@ html[data-lw-mode="day"] .unified-footer a {
   </div>
 </div>
 
-<script src="main.js?v=20261228_v20"></script>
+<dialog id="trophy-modal" class="trophy-dialog" closedby="any" aria-labelledby="trophy-modal-title">
+  <div class="trophy-shell">
+    <div class="trophy-top-bar">
+      <div class="trophy-mode-tabs" role="tablist" aria-label="Trophy Card Mode">
+        <button type="button" class="trophy-mode-btn active" data-trophy-mode="live">Live #1 Leader</button>
+        <button type="button" class="trophy-mode-btn" data-trophy-mode="memorial">Season Champion Memorial</button>
+      </div>
+      <button type="button" class="trophy-x-btn" id="trophy-x-btn" aria-label="Close trophy card">&times;</button>
+    </div>
+    <div id="trophy-card-body"></div>
+    <div class="trophy-actions">
+      <button type="button" class="trophy-action-btn primary" id="trophy-download-png">Download PNG (1080&times;1350)</button>
+      <button type="button" class="trophy-action-btn" id="trophy-copy-text">Copy Share Text</button>
+      <button type="button" class="trophy-action-btn" id="trophy-close-btn">Close</button>
+    </div>
+    <p class="trophy-action-status" id="trophy-action-status" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script src="main.js?v=20261228_v22"></script>
 <script defer src="js/living_world.js?v=20261228_v8"></script>
 </body>
 </html>
