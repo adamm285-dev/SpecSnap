@@ -17,6 +17,7 @@
   const track = document.getElementById("lw-parallax-track");
   const canvas = document.getElementById("lw-fx-canvas");
   const mqlDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const mqlReducedMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   function safeGet(key) {
     try { return localStorage.getItem(key); } catch (_) { return null; }
@@ -258,21 +259,21 @@
     typeof CSS.supports === "function" &&
     CSS.supports("(animation-timeline: scroll()) and (animation-range: entry)");
 
+  if (supportsNativeScrollPan && track && track.style.transform) {
+    track.style.transform = "";
+  }
+
   let panRaf = 0;
   function updateScrollPan() {
     panRaf = 0;
-    if (!track) return;
-    if (supportsNativeScrollPan) {
-      track.style.transform = "";
-      return;
-    }
+    if (!track || supportsNativeScrollPan) return;
     const imgH = track.getBoundingClientRect().height;
     const maxPan = Math.max(0, imgH - window.innerHeight);
     if (maxPan <= 0) {
       track.style.transform = "translate3d(0, 0, 0)";
       return;
     }
-    if (state.motion === "still") {
+    if (state.motion === "still" || (mqlReducedMotion && mqlReducedMotion.matches)) {
       track.style.transform = `translate3d(0, ${(-maxPan).toFixed(1)}px, 0)`;
       return;
     }
@@ -285,22 +286,25 @@
   }
 
   function scheduleScrollPan() {
+    if (supportsNativeScrollPan) return;
     if (!panRaf) {
       panRaf = requestAnimationFrame(updateScrollPan);
     }
   }
 
-  window.addEventListener("scroll", scheduleScrollPan, { passive: true });
-  window.addEventListener("resize", scheduleScrollPan, { passive: true });
-  window.addEventListener("load", scheduleScrollPan, { passive: true });
-  if (typeof ResizeObserver === "function" && document.body) {
-    new ResizeObserver(scheduleScrollPan).observe(document.body);
-  }
-  if (track) {
-    const firstImg = track.querySelector(".lw-picture.is-active img");
-    if (firstImg) {
-      if (firstImg.complete) scheduleScrollPan();
-      else firstImg.addEventListener("load", scheduleScrollPan, { once: true });
+  if (!supportsNativeScrollPan) {
+    window.addEventListener("scroll", scheduleScrollPan, { passive: true });
+    window.addEventListener("resize", scheduleScrollPan, { passive: true });
+    window.addEventListener("load", scheduleScrollPan, { passive: true });
+    if (typeof ResizeObserver === "function" && document.body) {
+      new ResizeObserver(scheduleScrollPan).observe(document.body);
+    }
+    if (track) {
+      const firstImg = track.querySelector(".lw-picture.is-active img");
+      if (firstImg) {
+        if (firstImg.complete) scheduleScrollPan();
+        else firstImg.addEventListener("load", scheduleScrollPan, { once: true });
+      }
     }
   }
 
@@ -311,7 +315,7 @@
     let h = 0;
 
     function resizeCanvas() {
-      const scale = Math.min(1, 1600 / Math.max(window.innerWidth, 1));
+      const scale = Math.min(1, 1280 / Math.max(window.innerWidth, 1));
       w = canvas.width = Math.max(1, Math.round(window.innerWidth * scale));
       h = canvas.height = Math.max(1, Math.round(window.innerHeight * scale));
     }
@@ -340,14 +344,51 @@
     let nextMeteorAt = 10000 + Math.random() * 8000;
     let meteor = null;
 
+    let isScrolling = false;
+    let scrollResumeTimer = 0;
+    function onActiveScroll() {
+      isScrolling = true;
+      clearTimeout(scrollResumeTimer);
+      scrollResumeTimer = setTimeout(() => { isScrolling = false; }, 180);
+    }
+    window.addEventListener("scroll", onActiveScroll, { passive: true });
+    if ("onscrollend" in window) {
+      window.addEventListener("scrollend", () => {
+        clearTimeout(scrollResumeTimer);
+        isScrolling = false;
+      }, { passive: true });
+    }
+
     const trophyModal = document.getElementById("trophy-modal");
+    let lastDrawAt = 0;
+    let canvasCleared = false;
+    const FRAME_MS = 33;
+
     function tick(t) {
       if (!ctx) return;
-      if (state.motion === "still" || document.hidden || (trophyModal && trophyModal.open)) {
-        if (state.motion === "still") ctx.clearRect(0, 0, w, h);
+      if (state.motion === "still" || (mqlReducedMotion && mqlReducedMotion.matches)) {
+        if (!canvasCleared) {
+          ctx.clearRect(0, 0, w, h);
+          canvasCleared = true;
+        }
+        lastDrawAt = t;
         requestAnimationFrame(tick);
         return;
       }
+      if (document.hidden || (trophyModal && trophyModal.open) || isScrolling) {
+        lastDrawAt = t;
+        requestAnimationFrame(tick);
+        return;
+      }
+      if (lastDrawAt && (t - lastDrawAt) < FRAME_MS) {
+        requestAnimationFrame(tick);
+        return;
+      }
+
+      const dt = Math.min(50, lastDrawAt ? (t - lastDrawAt) : 16);
+      lastDrawAt = t;
+      canvasCleared = false;
+      const dtFactor = dt / 16;
 
       ctx.clearRect(0, 0, w, h);
       const mode = root.dataset.lwMode || "night";
@@ -392,9 +433,9 @@
           nextMeteorAt = t + 18000 + Math.random() * 17000;
         }
         if (meteor) {
-          meteor.x += meteor.vx * 16;
-          meteor.y += meteor.vy * 16;
-          meteor.life += 16;
+          meteor.x += meteor.vx * dt;
+          meteor.y += meteor.vy * dt;
+          meteor.life += dt;
           const fade = Math.max(0, 1 - meteor.life / 580);
           if (fade <= 0) {
             meteor = null;
@@ -435,8 +476,8 @@
       // Seasonal drifting particles
       for (const p of particles) {
         const sway = state.season === "fall" ? Math.sin(t * 0.0018 + p.phase) * 0.00028 : 0;
-        p.x = (p.x + p.vx + sway + 1) % 1;
-        p.y = (p.y + p.vy) % 1;
+        p.x = (p.x + (p.vx + sway) * dtFactor + 1) % 1;
+        p.y = (p.y + p.vy * dtFactor) % 1;
         const px = p.x * w;
         const py = p.y * h;
         const pulse = 0.45 + 0.45 * Math.sin(t * 0.002 + p.phase);
