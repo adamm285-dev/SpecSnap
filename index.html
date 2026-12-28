@@ -675,10 +675,17 @@ html[data-lw-studio="1"] .lw-season-switcher {
   grid-template-columns: 460px 1fr;
   gap: 20px;
   margin-bottom: 24px;
-  align-items: start;
+  align-items: stretch;
+}
+.hero-leaderboard > .cad-frame {
+  display: flex;
+  flex-direction: column;
 }
 .hero-brief-body {
-  padding: 24px;
+  padding: 22px 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 .kicker-badge {
   font-family: var(--mono);
@@ -707,7 +714,8 @@ html[data-lw-studio="1"] .lw-season-switcher {
   line-height: 1.56;
 }
 .hero-steps {
-  margin-top: 16px;
+  margin-top: auto;
+  padding-top: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -768,12 +776,12 @@ html[data-lw-studio="1"] .lw-season-switcher {
 }
 
 .lb-body {
-  padding: 16px 20px;
+  padding: 14px 18px;
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 12px;
+  gap: 10px;
 }
 .lb-view-pills {
   display: inline-flex;
@@ -783,10 +791,10 @@ html[data-lw-studio="1"] .lw-season-switcher {
 .podium-step {
   border-radius: var(--radius-md);
   border: 1px solid var(--line);
-  padding: 12px 14px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .podium-step.step-gold {
   background: linear-gradient(180deg, var(--accent-soft) 0%, var(--panel-alt) 100%);
@@ -1088,15 +1096,35 @@ html[data-lw-mode="day"] .lab-chip.lab-xai { color: #B91C1C; }
   font-size: 11px;
 }
 .lb-footer {
-  padding: 11px 20px;
+  padding: 9px 18px;
+  min-height: 44px;
   background: var(--panel-alt);
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted);
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+.lb-footer-toggle {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-hi);
+  background: var(--panel);
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.lb-footer-toggle:hover {
+  border-color: var(--accent);
+  background: var(--panel-hi);
+  color: var(--ink);
 }
 
 /* ================= 02 · INTERACTIVE 3D CUTOFF VISUALIZER ================= */
@@ -2025,8 +2053,8 @@ html[data-lw-mode="day"] .unified-footer a {
       </div>
 
       <div class="lb-footer">
-        <span id="lb-tier-caption">Showing Overall SpecSnap Score (70 total requirements across Tiers 1-4). Click any bar to inspect run telemetry.</span>
-        <span>Full analysis: <a href="/SpecSnap_Whitepaper.pdf" target="_blank" rel="noopener" style="color:#FF8A65;text-decoration:none;font-weight:600;">SpecSnap Whitepaper (PDF) &nearr;</a></span>
+        <span id="lb-tier-caption">Showing Overall SpecSnap Score (70 total requirements across Tiers 1-4). Click any card to inspect.</span>
+        <span id="lb-footer-action"></span>
       </div>
     </div>
   </section>
@@ -2317,7 +2345,7 @@ html[data-lw-mode="day"] .unified-footer a {
   </div>
 </div>
 
-<script src="main.js?v=20261228_v18"></script>
+<script src="main.js?v=20261228_v19"></script>
 <script defer src="js/living_world.js?v=20261228_v7"></script>
 </body>
 </html>

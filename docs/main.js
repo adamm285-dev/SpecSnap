@@ -72,6 +72,7 @@ function findRun(tier, modelId) {
 function renderHeroLeaderboard() {
   const body = document.getElementById("lb-chart-body");
   const cap = document.getElementById("lb-tier-caption");
+  const footerAction = document.getElementById("lb-footer-action");
   if (!body) return;
 
   const isOverall = state.lbTier === "all";
@@ -81,9 +82,9 @@ function renderHeroLeaderboard() {
 
   if (cap) {
     if (isOverall) {
-      cap.innerHTML = `Showing Overall SpecSnap Score (70 total requirements across Tiers 1-4). Tied models share a podium step, sorted by fewest tokens.`;
+      cap.innerHTML = `Overall SpecSnap Score (70 reqs, Tiers 1-4). Ties sorted by fewest tokens.`;
     } else if (tierMeta) {
-      cap.innerHTML = `Showing Tier ${tierNum} (${tierMeta.codebase}, ${maxReqs} requirements across ${tierMeta.cutoffs} session ${tierMeta.cutoffs === 1 ? "cutoff" : "cutoffs"}). Click any card to inspect.`;
+      cap.innerHTML = `Tier ${tierNum} (${maxReqs} reqs, ${tierMeta.cutoffs} ${tierMeta.cutoffs === 1 ? "cutoff" : "cutoffs"}). Click any card to inspect.`;
     }
   }
 
@@ -188,31 +189,42 @@ function renderHeroLeaderboard() {
     `;
   };
 
+  const gridCls = (len) => (len === 3 ? "cols-3" : (len === 1 ? "cols-1" : ""));
+  let goldVisible = goldGroup;
+  let silverVisible = silverGroup;
+  if (state.lbView !== "labs" && !state.lbShowAll) {
+    goldVisible = goldGroup.slice(0, 4);
+    silverVisible = silverGroup.slice(0, 3);
+  }
+
   const goldPct = maxReqs > 0 ? ((topScore / maxReqs) * 100).toFixed(1) : "0.0";
-  const goldGridCls = goldGroup.length === 3 ? "cols-3" : (goldGroup.length === 1 ? "cols-1" : "");
+  const goldSub = goldGroup.length > goldVisible.length
+    ? `${goldGroup.length} TIED · TOP ${goldVisible.length} BY TOKENS`
+    : (goldGroup.length > 1 ? `${goldGroup.length} TIED · SORTED BY FEWEST TOKENS` : "TOP SCORE");
   let html = `
     <div class="podium-step step-gold">
       <div class="podium-step-head">
         <span class="podium-step-title">${goldGroup.length > 1 ? `SHARED #1 · ${topScore}/${maxReqs} (${goldPct}%)` : `#1 LEADER · ${topScore}/${maxReqs} (${goldPct}%)`}</span>
-        <span>${goldGroup.length > 1 ? `${goldGroup.length} TIED · SORTED BY FEWEST TOKENS` : "TOP SCORE"}</span>
+        <span>${goldSub}</span>
       </div>
-      <div class="podium-grid ${goldGridCls}">
-        ${goldGroup.map((item, idx) => renderCard(item, idx + 1, goldGroup.length > 1 && idx === 0)).join("")}
+      <div class="podium-grid ${gridCls(goldVisible.length)}">
+        ${goldVisible.map((item, idx) => renderCard(item, idx + 1, goldGroup.length > 1 && idx === 0)).join("")}
       </div>
     </div>
   `;
 
-  if (silverGroup.length > 0) {
+  if (silverVisible.length > 0) {
     const startRank = goldGroup.length + 1;
     const secondScore = silverGroup[0].net;
     const secondPct = maxReqs > 0 ? ((secondScore / maxReqs) * 100).toFixed(1) : "0.0";
-    const silverGridCls = silverGroup.length === 3 ? "cols-3" : (silverGroup.length === 1 ? "cols-1" : "");
     const silverTitle = state.lbView === "labs"
       ? `OTHER FRONTIER LABS`
       : (silverGroup.length > 1 ? `SHARED #${startRank} · ${secondScore}/${maxReqs} (${secondPct}%)` : `#${startRank} · ${secondScore}/${maxReqs} (${secondPct}%)`);
     const silverSub = state.lbView === "labs"
       ? `${silverGroup.length} LABS`
-      : (silverGroup.length > 1 ? `${silverGroup.length} TIED · SORTED BY FEWEST TOKENS` : "NEXT TIER");
+      : (silverGroup.length > silverVisible.length
+          ? `${silverGroup.length} TIED · TOP ${silverVisible.length} BY TOKENS`
+          : (silverGroup.length > 1 ? `${silverGroup.length} TIED · SORTED BY FEWEST TOKENS` : "NEXT TIER"));
 
     html += `
       <div class="podium-step step-silver">
@@ -220,31 +232,38 @@ function renderHeroLeaderboard() {
           <span class="podium-step-title">${silverTitle}</span>
           <span>${silverSub}</span>
         </div>
-        <div class="podium-grid ${silverGridCls}">
-          ${silverGroup.map((item, idx) => renderCard(item, startRank + idx, silverGroup.length > 1 && idx === 0)).join("")}
+        <div class="podium-grid ${gridCls(silverVisible.length)}">
+          ${silverVisible.map((item, idx) => renderCard(item, startRank + idx, silverGroup.length > 1 && idx === 0)).join("")}
         </div>
       </div>
     `;
   }
 
-  if (fieldGroup.length > 0) {
+  if (state.lbShowAll && fieldGroup.length > 0) {
     const fieldStartRank = goldGroup.length + silverGroup.length + 1;
-    const btnLabel = state.lbShowAll
-      ? `- Hide lower field (#${fieldStartRank} to #${items.length})`
-      : `+ Show all ${items.length} models (${fieldGroup.length} more)`;
     html += `
-      <button type="button" class="field-toggle-btn" id="lb-field-toggle" aria-expanded="${state.lbShowAll ? "true" : "false"}">${btnLabel}</button>
+      <div class="field-grid">
+        ${fieldGroup.map((item, idx) => renderCard(item, fieldStartRank + idx, false)).join("")}
+      </div>
     `;
-    if (state.lbShowAll) {
-      html += `
-        <div class="field-grid">
-          ${fieldGroup.map((item, idx) => renderCard(item, fieldStartRank + idx, false)).join("")}
-        </div>
-      `;
-    }
   }
 
   body.innerHTML = html;
+
+  if (footerAction) {
+    const canExpand = state.lbView === "top" && (
+      goldGroup.length > 4 || silverGroup.length > 3 || fieldGroup.length > 0
+    );
+    if (canExpand) {
+      const extraCount = items.length - Math.min(goldGroup.length, 4) - Math.min(silverGroup.length, 3);
+      const btnLabel = state.lbShowAll
+        ? "- Compact view"
+        : `+ Show all ${items.length} (${extraCount} more)`;
+      footerAction.innerHTML = `<button type="button" class="lb-footer-toggle" id="lb-field-toggle" aria-expanded="${state.lbShowAll ? "true" : "false"}">${btnLabel}</button>`;
+    } else {
+      footerAction.innerHTML = "";
+    }
+  }
 
   const toggleBtn = document.getElementById("lb-field-toggle");
   if (toggleBtn) {
@@ -637,6 +656,7 @@ document.querySelectorAll("[data-lb-tier]").forEach((btn) => {
     btn.classList.add("active");
     const rawTier = btn.getAttribute("data-lb-tier");
     state.lbTier = rawTier === "all" ? "all" : Number(rawTier);
+    state.lbShowAll = false;
     renderHeroLeaderboard();
   });
 });
@@ -646,6 +666,7 @@ document.querySelectorAll("[data-lb-view]").forEach((btn) => {
     document.querySelectorAll("[data-lb-view]").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     state.lbView = btn.getAttribute("data-lb-view");
+    state.lbShowAll = false;
     renderHeroLeaderboard();
   });
 });
