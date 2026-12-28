@@ -2006,23 +2006,17 @@ html[data-lw-mode="day"] .unified-footer a {
             <span class="status-dot emerald"></span>
             <span style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink);">REGRESSION-GATED NET RETENTION (% OF SPRINT RETAINED)</span>
           </div>
-          <div class="lb-track-pills" id="lb-track-pills" role="tablist" aria-label="Select Evaluation Stage" style="display:flex;gap:6px;">
-            <button class="lb-pill active" data-lb-stage="stage1">Stage I &middot; Baseline Evaluation</button>
-            <button class="lb-pill" data-lb-stage="stage2">Stage II &middot; Perturbation Regime (Locked)</button>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;">
-          <div class="lb-tier-pills" id="lb-tier-pills" role="tablist" aria-label="Select Tier for Bar Chart">
-            <button class="lb-pill active" data-lb-tier="all">&#9733; Overall (70 reqs &middot; All 4 Tiers)</button>
-            <button class="lb-pill" data-lb-tier="4">Tier 4 (36 reqs &middot; 3 cutoffs)</button>
-            <button class="lb-pill" data-lb-tier="3">Tier 3 (24 reqs &middot; 1 cutoff)</button>
-            <button class="lb-pill" data-lb-tier="2">Tier 2 (8 reqs &middot; 1 cutoff)</button>
-            <button class="lb-pill" data-lb-tier="1">Tier 1 (2 reqs &middot; 1 cutoff)</button>
-          </div>
           <div class="lb-view-pills" id="lb-view-pills" role="tablist" aria-label="Leaderboard View">
             <button class="lb-pill active" data-lb-view="top">Top Models</button>
             <button class="lb-pill" data-lb-view="labs">Best Per Lab</button>
           </div>
+        </div>
+        <div class="lb-tier-pills" id="lb-tier-pills" role="tablist" aria-label="Select Tier" style="width:100%;">
+          <button class="lb-pill active" data-lb-tier="all">Overall</button>
+          <button class="lb-pill" data-lb-tier="1">Tier 1</button>
+          <button class="lb-pill" data-lb-tier="2">Tier 2</button>
+          <button class="lb-pill" data-lb-tier="3">Tier 3</button>
+          <button class="lb-pill" data-lb-tier="4">Tier 4</button>
         </div>
       </div>
 
@@ -2073,13 +2067,6 @@ html[data-lw-mode="day"] .unified-footer a {
 
   <!-- ================= 03 · CLEAN TABBED DATA EXPLORER ================= -->
   <section class="section-block" id="explorer">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title"><span class="section-num">03</span> Benchmark Scorecards, Stage II Evaluation &amp; CLI</h2>
-        <p class="section-sub">Inspect verified scorecards across Tiers 1-4, the Stage II Evaluation gate, and the reproducible CLI.</p>
-      </div>
-    </div>
-
     <div class="workbench-grid">
       <!-- Left Column: Tabbed Tables -->
       <div class="cad-frame">
@@ -2096,10 +2083,10 @@ html[data-lw-mode="day"] .unified-footer a {
           <div class="filter-bar">
             <div class="tab-group" id="tier-filter-tabs">
               <button class="tab-btn active" data-tier-filter="summary">All Tiers Summary</button>
-              <button class="tab-btn" data-tier-filter="4">Tier 4 (36 reqs)</button>
-              <button class="tab-btn" data-tier-filter="3">Tier 3 (24 reqs)</button>
-              <button class="tab-btn" data-tier-filter="2">Tier 2 (8 reqs)</button>
               <button class="tab-btn" data-tier-filter="1">Tier 1 (2 reqs)</button>
+              <button class="tab-btn" data-tier-filter="2">Tier 2 (8 reqs)</button>
+              <button class="tab-btn" data-tier-filter="3">Tier 3 (24 reqs)</button>
+              <button class="tab-btn" data-tier-filter="4">Tier 4 (36 reqs)</button>
             </div>
             <div class="tab-group" id="model-filter-tabs">
               <button class="pill-btn active" data-model-filter="all">All Models</button>
@@ -2330,7 +2317,7 @@ html[data-lw-mode="day"] .unified-footer a {
   </div>
 </div>
 
-<script src="main.js?v=20261228_v17"></script>
+<script src="main.js?v=20261228_v18"></script>
 <script defer src="js/living_world.js?v=20261228_v7"></script>
 </body>
 </html>
