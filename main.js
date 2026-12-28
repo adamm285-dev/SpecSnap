@@ -271,13 +271,13 @@ function renderSyntheticTable() {
         const totCls = scoreClass(sumNet, 70);
         html += `
           <tr class="data-row ${isOverallSel ? "selected" : ""}" data-run-id="${overallId}">
-            <td style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);"><strong>Overall (of 70)</strong></td>
-            <td class="center-col" style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);"><span class="score-pill low">FAIL</span></td>
-            <td class="center-col" style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);">${sumRaw} / 70 (${((sumRaw / 70) * 100).toFixed(1)}%)</td>
-            <td class="center-col" style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);"><span class="score-pill ${totCls}">${sumNet} / 70 (${((sumNet / 70) * 100).toFixed(1)}%)</span></td>
-            <td class="num-col" style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);">${weightedTes.toFixed(1)}%</td>
-            <td style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);">${sumTurns} ${unit}</td>
-            <td class="num-col" style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);">${fmtTokens(sumTokens, isEst)}</td>
+            <td style="background:var(--panel-alt);border-top:2px solid var(--line-hi);"><strong>Overall (of 70)</strong></td>
+            <td class="center-col" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);"><span class="score-pill low">FAIL</span></td>
+            <td class="center-col" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);">${sumRaw} / 70 (${((sumRaw / 70) * 100).toFixed(1)}%)</td>
+            <td class="center-col" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);"><span class="score-pill ${totCls}">${sumNet} / 70 (${((sumNet / 70) * 100).toFixed(1)}%)</span></td>
+            <td class="num-col" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);">${weightedTes.toFixed(1)}%</td>
+            <td style="background:var(--panel-alt);border-top:2px solid var(--line-hi);">${sumTurns} ${unit}</td>
+            <td class="num-col" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);">${fmtTokens(sumTokens, isEst)}</td>
           </tr>
         `;
 
@@ -333,7 +333,7 @@ function renderSyntheticTable() {
         const isSel = r.id === state.selectedRunId;
         const pct = ((r.net / tierObj.max) * 100).toFixed(1);
         return `
-          <td class="center-col" data-run-id="${r.id}" style="${isSel ? "background:rgba(255,87,34,0.18);box-shadow:inset 0 0 0 1px #FF5722;" : "cursor:pointer;"}">
+          <td class="center-col" data-run-id="${r.id}" style="${isSel ? "background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);" : "cursor:pointer;"}">
             <span class="score-pill ${cls}">${r.net} / ${tierObj.max} (${pct}%)</span>
           </td>
         `;
@@ -356,12 +356,12 @@ function renderSyntheticTable() {
       const pct = ((val / 70) * 100).toFixed(1);
       const overallId = `overall-${mId}`;
       const isSel = state.selectedRunId === overallId;
-      return `<td class="center-col" data-run-id="${overallId}" style="${isSel ? "background:rgba(255,87,34,0.22);box-shadow:inset 0 0 0 1px #FF5722;" : "background:rgba(15,23,42,0.75);"}border-top:2px solid var(--line-hi);cursor:pointer;"><span class="score-pill ${cls}">${val} / 70 (${pct}%)</span></td>`;
+      return `<td class="center-col" data-run-id="${overallId}" style="${isSel ? "background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);" : "background:var(--panel-alt);"}border-top:2px solid var(--line-hi);cursor:pointer;"><span class="score-pill ${cls}">${val} / 70 (${pct}%)</span></td>`;
     };
 
     html += `
       <tr class="data-row" data-row-default="overall-${models[0] ? models[0].id : "codex_6_2"}">
-        <td style="background:rgba(15,23,42,0.75);border-top:2px solid var(--line-hi);"><strong>Overall</strong> (of 70)</td>
+        <td style="background:var(--panel-alt);border-top:2px solid var(--line-hi);"><strong>Overall</strong> (of 70)</td>
         ${models.map((m) => renderTotCell(sumModel(m.id), m.id)).join("")}
       </tr>
     `;

@@ -3,10 +3,12 @@
  * Zero dependencies. Zero em-dashes.
  */
 (function initLivingWorld() {
+  const ACTIVE_SEASON = "winter";
   const SEASONS = ["winter", "spring", "summer", "fall"];
   const SCHEMES = ["dark", "light", "light dark"];
   const STORAGE_SEASON = "specsnap-season";
   const STORAGE_SCHEME = "specsnap-color-scheme";
+  const STORAGE_MOTION = "specsnap-motion";
 
   const root = document.documentElement;
   const metaScheme = document.querySelector('meta[name="color-scheme"]');
@@ -14,7 +16,6 @@
   const track = document.getElementById("lw-parallax-track");
   const canvas = document.getElementById("lw-fx-canvas");
   const mqlDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  const mqlReduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   function safeGet(key) {
     try { return localStorage.getItem(key); } catch (_) { return null; }
@@ -23,13 +24,30 @@
     try { localStorage.setItem(key, val); } catch (_) {}
   }
 
+  const params = new URLSearchParams(window.location.search);
+  const isStudio = params.get("studio") === "1";
+  const previewSeason = params.get("preview_season");
   const savedSeason = safeGet(STORAGE_SEASON);
   const savedScheme = safeGet(STORAGE_SCHEME);
+  const savedMotion = safeGet(STORAGE_MOTION);
+
+  if (isStudio) {
+    root.dataset.lwStudio = "1";
+  } else {
+    delete root.dataset.lwStudio;
+  }
+
+  let initialSeason = ACTIVE_SEASON;
+  if (SEASONS.includes(previewSeason)) {
+    initialSeason = previewSeason;
+  } else if (isStudio && SEASONS.includes(savedSeason)) {
+    initialSeason = savedSeason;
+  }
 
   const state = {
-    season: SEASONS.includes(savedSeason) ? savedSeason : "winter",
+    season: initialSeason,
     scheme: SCHEMES.includes(savedScheme) ? savedScheme : "dark",
-    motion: mqlReduced && mqlReduced.matches ? "still" : "living",
+    motion: savedMotion === "still" ? "still" : "living",
     peeking: false
   };
 
@@ -128,6 +146,7 @@
 
   document.querySelectorAll("[data-lw-season-btn]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (!isStudio && !SEASONS.includes(previewSeason)) return;
       const val = btn.getAttribute("data-lw-season-btn");
       if (!SEASONS.includes(val)) return;
       state.season = val;
@@ -151,6 +170,7 @@
       const val = btn.getAttribute("data-lw-motion-btn");
       if (val !== "living" && val !== "still") return;
       state.motion = val;
+      safeSet(STORAGE_MOTION, val);
       syncUI();
     });
   });
@@ -173,7 +193,7 @@
     if (e.key === STORAGE_SCHEME && SCHEMES.includes(e.newValue)) {
       state.scheme = e.newValue;
       syncUI();
-    } else if (e.key === STORAGE_SEASON && SEASONS.includes(e.newValue)) {
+    } else if (isStudio && e.key === STORAGE_SEASON && SEASONS.includes(e.newValue)) {
       state.season = e.newValue;
       syncUI();
     }
@@ -198,25 +218,26 @@
     window.addEventListener("resize", resizeCanvas, { passive: true });
     resizeCanvas();
 
-    const particles = Array.from({ length: 48 }, () => ({
+    const particles = Array.from({ length: 54 }, () => ({
       x: Math.random(),
       y: Math.random(),
-      r: 0.9 + Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 0.00022,
-      vy: 0.00016 + Math.random() * 0.00038,
+      r: 0.9 + Math.random() * 2.0,
+      vx: (Math.random() - 0.5) * 0.00024,
+      vy: 0.00018 + Math.random() * 0.00040,
       phase: Math.random() * Math.PI * 2
     }));
 
-    const stars = Array.from({ length: 28 }, () => ({
+    const stars = Array.from({ length: 68 }, (_, i) => ({
       x: Math.random(),
-      y: Math.random() * 0.42,
-      r: 0.6 + Math.random() * 1.1,
-      phase: Math.random() * Math.PI * 2
+      y: Math.random() * 0.65,
+      r: 0.55 + Math.random() * 1.15,
+      phase: Math.random() * Math.PI * 2,
+      sparkle: i < 10
     }));
 
     let nextStormAt = 5500;
     let stormAlpha = 0;
-    let nextMeteorAt = 6500;
+    let nextMeteorAt = 2400;
     let meteor = null;
 
     function tick(t) {
@@ -230,48 +251,91 @@
       ctx.clearRect(0, 0, w, h);
       const mode = root.dataset.lwMode || "night";
 
-      // Subtle star twinkle on Nights (and faint upper-sky stars on Summer Day)
+      // Winter Night Aurora Borealis wave curtains
+      if (state.season === "winter" && mode === "night") {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        const bands = [
+          { yBase: 0.14, amp: 24, speed: 0.00055, color: "rgba(45, 212, 191, 0.11)" },
+          { yBase: 0.21, amp: 30, speed: 0.00042, color: "rgba(56, 189, 248, 0.10)" },
+          { yBase: 0.18, amp: 20, speed: 0.00068, color: "rgba(167, 139, 250, 0.07)" }
+        ];
+        for (const b of bands) {
+          ctx.beginPath();
+          ctx.moveTo(0, h * b.yBase);
+          for (let x = 0; x <= w; x += 64) {
+            const wave = Math.sin(x * 0.0035 + t * b.speed) * b.amp + Math.cos(x * 0.002 - t * b.speed * 0.7) * (b.amp * 0.6);
+            ctx.lineTo(x, h * b.yBase + wave);
+          }
+          ctx.lineTo(w, h * (b.yBase + 0.18));
+          ctx.lineTo(0, h * (b.yBase + 0.18));
+          ctx.closePath();
+          const ag = ctx.createLinearGradient(0, h * (b.yBase - 0.05), 0, h * (b.yBase + 0.18));
+          ag.addColorStop(0, "rgba(0,0,0,0)");
+          ag.addColorStop(0.45, b.color);
+          ag.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = ag;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Pulsating Starfield on Nights (and faint upper-sky stars on Summer Day)
       if (mode === "night" || state.season === "summer") {
-        const starBoost = mode === "night" ? 0.55 : 0.22;
+        const starBoost = mode === "night" ? 0.72 : 0.26;
         for (const s of stars) {
-          const alpha = (0.25 + 0.55 * Math.sin(t * 0.0022 + s.phase)) * starBoost;
-          if (alpha <= 0.02) continue;
+          const alpha = (0.28 + 0.62 * Math.sin(t * 0.0024 + s.phase)) * starBoost;
+          if (alpha <= 0.03) continue;
+          const sx = s.x * w;
+          const sy = s.y * h;
           ctx.fillStyle = `rgba(235, 244, 255, ${alpha.toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
           ctx.fill();
+
+          if (s.sparkle && mode === "night" && alpha > 0.35) {
+            const arm = s.r * 3.4;
+            ctx.strokeStyle = `rgba(224, 242, 254, ${(alpha * 0.55).toFixed(3)})`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(sx - arm, sy);
+            ctx.lineTo(sx + arm, sy);
+            ctx.moveTo(sx, sy - arm);
+            ctx.lineTo(sx, sy + arm);
+            ctx.stroke();
+          }
         }
       }
 
-      // Occasional live shooting star on Night modes
+      // Frequent Flying Shooting Stars on Night modes (every 2.5s to 5.5s)
       if (mode === "night") {
         if (!meteor && t > nextMeteorAt) {
           meteor = {
-            x: 0.35 + Math.random() * 0.45,
-            y: 0.06 + Math.random() * 0.16,
-            vx: 0.00055,
-            vy: 0.00024,
+            x: 0.22 + Math.random() * 0.55,
+            y: 0.05 + Math.random() * 0.20,
+            vx: 0.00072,
+            vy: 0.00031,
             life: 0
           };
-          nextMeteorAt = t + 9000 + Math.random() * 9000;
+          nextMeteorAt = t + 2500 + Math.random() * 3000;
         }
         if (meteor) {
           meteor.x += meteor.vx * 16;
           meteor.y += meteor.vy * 16;
           meteor.life += 16;
-          const fade = Math.max(0, 1 - meteor.life / 650);
+          const fade = Math.max(0, 1 - meteor.life / 580);
           if (fade <= 0) {
             meteor = null;
           } else {
             const mx = meteor.x * w;
             const my = meteor.y * h;
-            const grad = ctx.createLinearGradient(mx - 48, my - 21, mx, my);
+            const grad = ctx.createLinearGradient(mx - 64, my - 28, mx, my);
             grad.addColorStop(0, "rgba(255,255,255,0)");
-            grad.addColorStop(1, `rgba(226, 242, 255, ${(fade * 0.8).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(224, 242, 254, ${(fade * 0.92).toFixed(3)})`);
             ctx.strokeStyle = grad;
-            ctx.lineWidth = 1.6;
+            ctx.lineWidth = 1.9;
             ctx.beginPath();
-            ctx.moveTo(mx - 48, my - 21);
+            ctx.moveTo(mx - 64, my - 28);
             ctx.lineTo(mx, my);
             ctx.stroke();
           }
@@ -298,22 +362,23 @@
 
       // Seasonal drifting particles
       for (const p of particles) {
-        p.x = (p.x + p.vx + 1) % 1;
+        const sway = state.season === "fall" ? Math.sin(t * 0.0018 + p.phase) * 0.00028 : 0;
+        p.x = (p.x + p.vx + sway + 1) % 1;
         p.y = (p.y + p.vy) % 1;
         const px = p.x * w;
         const py = p.y * h;
         const pulse = 0.45 + 0.45 * Math.sin(t * 0.002 + p.phase);
 
         if (state.season === "winter") {
-          ctx.fillStyle = `rgba(226, 242, 255, ${(pulse * 0.65).toFixed(3)})`;
+          ctx.fillStyle = `rgba(226, 242, 255, ${(pulse * 0.68).toFixed(3)})`;
         } else if (state.season === "spring") {
           ctx.fillStyle = mode === "night"
-            ? `rgba(167, 243, 208, ${(pulse * 0.55).toFixed(3)})`
-            : `rgba(248, 250, 252, ${(pulse * 0.45).toFixed(3)})`;
+            ? `rgba(167, 243, 208, ${(pulse * 0.58).toFixed(3)})`
+            : `rgba(248, 250, 252, ${(pulse * 0.48).toFixed(3)})`;
         } else if (state.season === "summer") {
-          ctx.fillStyle = `rgba(253, 224, 71, ${(pulse * 0.42).toFixed(3)})`;
+          ctx.fillStyle = `rgba(253, 224, 71, ${(pulse * 0.45).toFixed(3)})`;
         } else {
-          ctx.fillStyle = `rgba(251, 146, 60, ${(pulse * 0.62).toFixed(3)})`;
+          ctx.fillStyle = `rgba(251, 146, 60, ${(pulse * 0.66).toFixed(3)})`;
         }
 
         ctx.beginPath();
