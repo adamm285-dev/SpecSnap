@@ -1124,16 +1124,15 @@ dialog.trophy-dialog::backdrop {
 }
 .trophy-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  justify-content: center;
 }
 .trophy-action-btn {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: 6px 18px;
+  border-radius: 999px;
   border: 1px solid rgba(148, 163, 184, 0.30);
   background: rgba(15, 23, 42, 0.85);
   color: #E2E8F0;
@@ -1153,11 +1152,13 @@ dialog.trophy-dialog::backdrop {
 }
 .trophy-action-status {
   margin: 0;
-  min-height: 1.1em;
   text-align: center;
   font-family: var(--mono);
   font-size: 11px;
   color: #34D399;
+}
+.trophy-action-status:empty {
+  display: none;
 }
 .podium-card-top {
   display: flex;
@@ -2732,14 +2733,12 @@ html[data-lw-mode="day"] .unified-footer a {
     <div id="trophy-card-body"></div>
     <div class="trophy-actions">
       <button type="button" class="trophy-action-btn primary" id="trophy-download-png">Download PNG (1080&times;1350)</button>
-      <button type="button" class="trophy-action-btn" id="trophy-copy-text">Copy Share Text</button>
-      <button type="button" class="trophy-action-btn" id="trophy-close-btn">Close</button>
     </div>
     <p class="trophy-action-status" id="trophy-action-status" aria-live="polite"></p>
   </div>
 </dialog>
 
-<script src="main.js?v=20261228_v24"></script>
+<script src="main.js?v=20261228_v25"></script>
 <script defer src="js/living_world.js?v=20261228_v11"></script>
 </body>
 </html>

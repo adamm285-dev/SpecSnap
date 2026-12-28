@@ -1132,31 +1132,10 @@ function downloadTrophyPng() {
   });
 
   const xBtn = document.getElementById("trophy-x-btn");
-  const closeBtn = document.getElementById("trophy-close-btn");
   if (xBtn) xBtn.addEventListener("click", () => dialog.close());
-  if (closeBtn) closeBtn.addEventListener("click", () => dialog.close());
 
   const dlBtn = document.getElementById("trophy-download-png");
   if (dlBtn) dlBtn.addEventListener("click", downloadTrophyPng);
-
-  const copyBtn = document.getElementById("trophy-copy-text");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", async () => {
-      const ctxInfo = getTrophyContext();
-      const statusEl = document.getElementById("trophy-action-status");
-      if (!ctxInfo) return;
-      const { isMemorial, item, maxReqs, pct } = ctxInfo;
-      const text = isMemorial
-        ? `SpecSnap Season 1 Champion (Seed-1001): ${item.m.name} (${item.lab.name}) finished #1 with ${item.net}/${maxReqs} (${pct}%) sprint specs retained at ${fmtCompactTokens(item.tokens, item.tokensEst)} context tokens. https://specsnap.dev`
-        : `SpecSnap #1 Leader: ${item.m.name} (${item.lab.name}) leads with ${item.net}/${maxReqs} (${pct}%) sprint specs retained at ${fmtCompactTokens(item.tokens, item.tokensEst)} context tokens. https://specsnap.dev`;
-      try {
-        await navigator.clipboard.writeText(text);
-        if (statusEl) statusEl.textContent = "Copied share text to clipboard.";
-      } catch (_) {
-        if (statusEl) statusEl.textContent = "Clipboard unavailable in this browser.";
-      }
-    });
-  }
 })();
 
 // ================= INITIALIZE =================
