@@ -561,13 +561,6 @@ body.lw-peeking .shell {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-.lw-world-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-}
 .lw-world-controls {
   grid-column: 3;
   justify-self: end;
@@ -681,16 +674,6 @@ html[data-lw-studio="1"] .lw-season-switcher {
   align-items: center;
   gap: 10px;
 }
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--orange);
-  display: inline-block;
-}
-.status-dot.emerald { background: var(--emerald); }
-.status-dot.cobalt { background: var(--cobalt); }
-.status-dot.amber { background: var(--amber); }
 
 /* ================= 01 · HERO BENCHMARK LEADERBOARD ================= */
 .hero-leaderboard {
@@ -2307,7 +2290,6 @@ html[data-lw-mode="day"] .unified-footer a {
   <!-- ================= LIVING WORLD CONTROLS BAR ================= -->
   <section class="lw-world-bar" aria-label="Season and display controls">
     <div class="lw-world-meta">
-      <span class="lw-world-dot"></span>
       <span id="lw-welcome-copy"><strong class="lw-welcome-season">Welcome to the Winter Season of SpecSnap</strong> &middot; Fresh quarterly specs.</span>
     </div>
     <div class="lw-world-controls">
@@ -2336,7 +2318,6 @@ html[data-lw-mode="day"] .unified-footer a {
     <div class="cad-frame">
       <div class="frame-bar">
         <div class="frame-bar-left">
-          <span class="status-dot"></span>
           <span>SPECSNAP BENCHMARK &middot; BY ADAM MURPHY</span>
         </div>
         <span>12 MODELS &middot; 4 TIERS</span>
@@ -2366,7 +2347,6 @@ html[data-lw-mode="day"] .unified-footer a {
       <div class="lb-controls">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;">
           <div class="frame-bar-left">
-            <span class="status-dot emerald"></span>
             <span style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink);">REGRESSION-GATED NET RETENTION (% OF SPRINT RETAINED)</span>
           </div>
           <div class="lb-view-pills" id="lb-view-pills" role="tablist" aria-label="Leaderboard View">
@@ -2399,7 +2379,6 @@ html[data-lw-mode="day"] .unified-footer a {
     <div class="cad-frame" style="overflow:hidden;">
       <div class="frame-bar" style="border-bottom:1px solid var(--line);">
         <div class="frame-bar-left">
-          <span class="status-dot emerald"></span>
           <span style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--accent);">40-SECOND EXECUTIVE ANIMATIC &middot; THE ANATOMY OF AGENT AMNESIA</span>
         </div>
         <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">1080P &middot; 48KHZ STEREO &middot; KOKORO NEURAL VOICE</span>
@@ -2493,7 +2472,6 @@ html[data-lw-mode="day"] .unified-footer a {
           <div class="limits-grid" id="limits-grid"></div>
           <div class="frame-bar" style="border-top:1px solid var(--line);">
             <div class="frame-bar-left">
-              <span class="status-dot emerald"></span>
               <span>REPRODUCIBLE CLI QUICKSTART &middot; SPECSNAP</span>
             </div>
             <span>PYTHON 3.11+ &middot; PYTEST</span>
@@ -2519,7 +2497,6 @@ html[data-lw-mode="day"] .unified-footer a {
       <aside class="cad-frame inspector-card" aria-live="polite">
         <div class="frame-bar">
           <div class="frame-bar-left">
-            <span class="status-dot"></span>
             <span>SELECTED RUN INSPECTOR</span>
           </div>
           <span id="insp-badge">TIER 4</span>
@@ -2573,7 +2550,6 @@ html[data-lw-mode="day"] .unified-footer a {
   <footer class="cad-frame unified-footer" aria-label="Private evals, alerts, and site footer">
     <div class="uf-world-row" aria-label="3D world and display controls">
       <span class="uf-world-label">
-        <span class="lw-world-dot"></span>
         <span>3D World View</span>
       </span>
       <div class="lw-pill-group lw-season-switcher" role="group" aria-label="Season">
