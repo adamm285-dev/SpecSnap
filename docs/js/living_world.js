@@ -95,6 +95,7 @@
     const reveal = () => {
       if (pendingKey !== key) return;
       loadedPictures.forEach((p, k) => p.classList.toggle("is-active", k === key));
+      scheduleScrollPan();
     };
 
     if (typeof img.decode === "function") {
@@ -205,6 +206,40 @@
     });
   }
 
+  // Smooth full-height scroll-with-page pan (top sky -> bottom conservatory)
+  let panRaf = 0;
+  function updateScrollPan() {
+    panRaf = 0;
+    if (!track) return;
+    const activePic = track.querySelector(".lw-picture.is-active img");
+    const imgH = activePic ? activePic.getBoundingClientRect().height : 0;
+    const maxPan = Math.max(0, imgH - window.innerHeight);
+    if (maxPan <= 0) {
+      track.style.transform = "translate3d(0, 0, 0)";
+      return;
+    }
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    const offset = -progress * maxPan;
+    track.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+  }
+
+  function scheduleScrollPan() {
+    if (!panRaf) {
+      panRaf = requestAnimationFrame(updateScrollPan);
+    }
+  }
+
+  window.addEventListener("scroll", scheduleScrollPan, { passive: true });
+  window.addEventListener("resize", scheduleScrollPan, { passive: true });
+  if (track) {
+    const firstImg = track.querySelector(".lw-picture.is-active img");
+    if (firstImg) {
+      if (firstImg.complete) scheduleScrollPan();
+      else firstImg.addEventListener("load", scheduleScrollPan, { once: true });
+    }
+  }
+
   // Seasonal Ambient FX Canvas
   if (canvas) {
     const ctx = canvas.getContext("2d");
@@ -237,7 +272,7 @@
 
     let nextStormAt = 5500;
     let stormAlpha = 0;
-    let nextMeteorAt = 2400;
+    let nextMeteorAt = 10000 + Math.random() * 8000;
     let meteor = null;
 
     function tick(t) {
@@ -250,35 +285,6 @@
 
       ctx.clearRect(0, 0, w, h);
       const mode = root.dataset.lwMode || "night";
-
-      // Winter Night Aurora Borealis wave curtains
-      if (state.season === "winter" && mode === "night") {
-        ctx.save();
-        ctx.globalCompositeOperation = "screen";
-        const bands = [
-          { yBase: 0.14, amp: 24, speed: 0.00055, color: "rgba(45, 212, 191, 0.11)" },
-          { yBase: 0.21, amp: 30, speed: 0.00042, color: "rgba(56, 189, 248, 0.10)" },
-          { yBase: 0.18, amp: 20, speed: 0.00068, color: "rgba(167, 139, 250, 0.07)" }
-        ];
-        for (const b of bands) {
-          ctx.beginPath();
-          ctx.moveTo(0, h * b.yBase);
-          for (let x = 0; x <= w; x += 64) {
-            const wave = Math.sin(x * 0.0035 + t * b.speed) * b.amp + Math.cos(x * 0.002 - t * b.speed * 0.7) * (b.amp * 0.6);
-            ctx.lineTo(x, h * b.yBase + wave);
-          }
-          ctx.lineTo(w, h * (b.yBase + 0.18));
-          ctx.lineTo(0, h * (b.yBase + 0.18));
-          ctx.closePath();
-          const ag = ctx.createLinearGradient(0, h * (b.yBase - 0.05), 0, h * (b.yBase + 0.18));
-          ag.addColorStop(0, "rgba(0,0,0,0)");
-          ag.addColorStop(0.45, b.color);
-          ag.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = ag;
-          ctx.fill();
-        }
-        ctx.restore();
-      }
 
       // Pulsating Starfield on Nights (and faint upper-sky stars on Summer Day)
       if (mode === "night" || state.season === "summer") {
@@ -307,7 +313,7 @@
         }
       }
 
-      // Frequent Flying Shooting Stars on Night modes (every 2.5s to 5.5s)
+      // Rare Flying Shooting Stars on Night modes (every 18s to 35s)
       if (mode === "night") {
         if (!meteor && t > nextMeteorAt) {
           meteor = {
@@ -317,7 +323,7 @@
             vy: 0.00031,
             life: 0
           };
-          nextMeteorAt = t + 2500 + Math.random() * 3000;
+          nextMeteorAt = t + 18000 + Math.random() * 17000;
         }
         if (meteor) {
           meteor.x += meteor.vx * 16;
