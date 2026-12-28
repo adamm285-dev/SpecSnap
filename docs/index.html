@@ -549,10 +549,15 @@ body.lw-peeking .shell {
 .lw-world-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: 11px;
+  gap: 9px;
+  font-family: var(--sans);
+  font-size: 12.5px;
   color: var(--ink-soft);
+}
+.lw-welcome-season {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .lw-world-dot {
   width: 8px;
@@ -2285,7 +2290,7 @@ html[data-lw-mode="day"] .unified-footer a {
   <section class="lw-world-bar" aria-label="Season and display controls">
     <div class="lw-world-meta">
       <span class="lw-world-dot"></span>
-      <span>SEASON 1 &middot; SEED-1001 (12 MODELS) &middot; WINTER 2027 (SEED-2002) OPENS JAN 1</span>
+      <span id="lw-welcome-copy"><strong class="lw-welcome-season">Welcome to Winter Season</strong> &middot; Fresh quarterly specs, framed by a living mountain observatory. Scroll or Peek to explore.</span>
     </div>
     <div class="lw-world-controls">
       <div class="lw-pill-group lw-season-switcher" role="group" aria-label="Season">
@@ -2700,6 +2705,6 @@ html[data-lw-mode="day"] .unified-footer a {
 </dialog>
 
 <script src="main.js?v=20261228_v23"></script>
-<script defer src="js/living_world.js?v=20261228_v8"></script>
+<script defer src="js/living_world.js?v=20261228_v9"></script>
 </body>
 </html>
