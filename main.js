@@ -807,12 +807,34 @@ function getTrophyContext() {
   const maxReqs = isMemorial ? 70 : currentLeaderScope.maxReqs;
   const pct = maxReqs > 0 ? ((item.net / maxReqs) * 100).toFixed(1) : "0.0";
   const stamp = isMemorial
-    ? "SEASON 1 CHAMPION · SEED-1001 ARCHIVE"
-    : `SEASON 1 (SEED-1001) · ${currentLeaderScope.label}`;
+    ? "SPECSNAP · SEASON 1 CHAMPION"
+    : `SPECSNAP · ${currentLeaderScope.label}`;
   const plaque = isMemorial
-    ? `Awarded to ${item.lab.name} for finishing #1 in Season 1 (Seed-1001): ${item.net}/${maxReqs} sprint specs retained at the lowest context token cost (${fmtCompactTokens(item.tokens, item.tokensEst)} tok).`
+    ? `Awarded to ${item.lab.name} for #1 retention at the lowest token cost in Season 1.`
     : "";
   return { isMemorial, item, maxReqs, pct, stamp, plaque };
+}
+
+function buildAstrolabeSvg() {
+  let ticks = "";
+  for (let deg = 0; deg < 360; deg += 15) {
+    const rad = (deg * Math.PI) / 180;
+    const rIn = 104;
+    const rOut = deg % 45 === 0 ? 112 : 108;
+    const x1 = (140 + rIn * Math.cos(rad)).toFixed(1);
+    const y1 = (125 + rIn * Math.sin(rad)).toFixed(1);
+    const x2 = (140 + rOut * Math.cos(rad)).toFixed(1);
+    const y2 = (125 + rOut * Math.sin(rad)).toFixed(1);
+    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(251,191,36,0.42)" stroke-width="1"/>`;
+  }
+  return `
+    <svg class="trophy-astrolabe-svg" viewBox="0 0 280 250" aria-hidden="true">
+      <circle cx="140" cy="125" r="90" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1"/>
+      <circle cx="140" cy="125" r="106" fill="none" stroke="rgba(251,191,36,0.28)" stroke-width="1"/>
+      <circle cx="140" cy="125" r="120" fill="none" stroke="rgba(251,191,36,0.14)" stroke-width="1"/>
+      ${ticks}
+    </svg>
+  `;
 }
 
 function renderTrophyModal() {
@@ -830,30 +852,63 @@ function renderTrophyModal() {
   const { isMemorial, item, maxReqs, pct, stamp, plaque } = ctx;
 
   body.innerHTML = `
-    <div class="trophy-card-foil">
+    <div class="trophy-card-foil" id="trophy-card-foil">
+      <div class="trophy-foil-sheen" id="trophy-foil-sheen"></div>
       <div class="trophy-stamp" id="trophy-modal-title">${stamp}</div>
-      <div class="trophy-medallion">
-        <img src="assets/trophies/winter-snowglobe.webp?v=20261228_t1" alt="Winter Observatory Snow Globe Trophy">
+      <div class="trophy-stage">
+        ${buildAstrolabeSvg()}
+        <img class="trophy-globe-img" src="assets/trophies/winter-snowglobe.webp?v=20261228_t1" alt="Winter Observatory Snow Globe Trophy">
       </div>
       <h2 class="trophy-model-title">${item.m.name}</h2>
-      <span class="trophy-sub-badge">${item.lab.name} · ${isMemorial ? "Season 1 Memorial" : "Tiebreaker: Fewest Tokens"}</span>
-      <div class="trophy-stats-grid">
-        <div class="trophy-stat-box">
+      <span class="trophy-sub-badge">${item.lab.name.toUpperCase()} · ${isMemorial ? "SEASON 1 MEMORIAL" : "TIEBREAKER: FEWEST TOKENS"}</span>
+      <div class="trophy-metrics-strip">
+        <div class="trophy-metric-cell">
           <div class="trophy-stat-k">Net Retained</div>
           <div class="trophy-stat-v">${item.net}/${maxReqs} (${pct}%)</div>
         </div>
-        <div class="trophy-stat-box">
+        <div class="trophy-metric-cell">
           <div class="trophy-stat-k">Weighted TES</div>
           <div class="trophy-stat-v">${item.tes.toFixed(1)}%</div>
         </div>
-        <div class="trophy-stat-box">
+        <div class="trophy-metric-cell">
           <div class="trophy-stat-k">Context Tokens</div>
           <div class="trophy-stat-v">${fmtCompactTokens(item.tokens, item.tokensEst)}</div>
         </div>
       </div>
       ${plaque ? `<div class="trophy-plaque">${plaque}</div>` : ""}
+      <div class="trophy-seal-row">
+        <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0A0F1C"/>
+          <rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="#29354D" stroke-width="1.5"/>
+          <path d="M22.5,7.5 H11 C9.6,7.5 9,8.3 9,9.6 V12.4 C9,13.5 9.8,14.1 11,14.1 H18" fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14,17.9 H21 C22.2,17.9 23,18.5 23,19.6 V22.4 C23,23.7 22.4,24.5 21,24.5 H9.5" fill="none" stroke="#10B981" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="5.5" y1="18.2" x2="26.5" y2="13.8" stroke="#FF5722" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span class="trophy-seal-text">EDITION 01 · 733 ZERO-LLM PYTESTS</span>
+      </div>
     </div>
   `;
+
+  const foil = document.getElementById("trophy-card-foil");
+  const sheen = document.getElementById("trophy-foil-sheen");
+  if (foil && document.documentElement.dataset.lwMotion !== "still") {
+    foil.addEventListener("pointermove", (e) => {
+      const r = foil.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (0.5 - py) * 7;
+      const ry = (px - 0.5) * 9;
+      foil.style.transform = `perspective(760px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      if (sheen) {
+        sheen.style.opacity = "1";
+        sheen.style.background = `radial-gradient(circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(254, 243, 199, 0.14) 0%, transparent 55%)`;
+      }
+    });
+    foil.addEventListener("pointerleave", () => {
+      foil.style.transform = "";
+      if (sheen) sheen.style.opacity = "0";
+    });
+  }
 }
 
 function openTrophyModal(mode) {
@@ -880,97 +935,163 @@ function downloadTrophyPng() {
     canvas.height = H;
     const c = canvas.getContext("2d");
 
-    const bg = c.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#0D172B");
-    bg.addColorStop(0.55, "#070D1B");
-    bg.addColorStop(1, "#04070F");
-    c.fillStyle = bg;
+    c.fillStyle = "#04070F";
+    c.fillRect(0, 0, W, H);
+    const cosmos = c.createRadialGradient(W / 2, 445, 20, W / 2, 445, 520);
+    cosmos.addColorStop(0, "rgba(36, 78, 132, 0.45)");
+    cosmos.addColorStop(0.58, "#070D1B");
+    cosmos.addColorStop(1, "#04070F");
+    c.fillStyle = cosmos;
     c.fillRect(0, 0, W, H);
 
+    // Double brushed-gold border
     c.strokeStyle = "rgba(251, 191, 36, 0.55)";
-    c.lineWidth = 4;
-    c.strokeRect(36, 36, W - 72, H - 72);
-    c.strokeStyle = "rgba(254, 243, 199, 0.14)";
+    c.lineWidth = 3;
+    c.strokeRect(32, 32, W - 64, H - 64);
+    c.strokeStyle = "rgba(254, 243, 199, 0.16)";
     c.lineWidth = 1.5;
-    c.strokeRect(52, 52, W - 104, H - 104);
+    c.strokeRect(48, 48, W - 96, H - 96);
 
-    c.textAlign = "center";
-    c.fillStyle = "#FDE68A";
-    c.font = "700 24px 'JetBrains Mono', monospace";
-    c.fillText(stamp, W / 2, 128);
-
+    // Astrolabe rings & 15-deg ticks
     const cx = W / 2;
-    const cy = 415;
-    const r = 215;
-    c.save();
-    c.beginPath();
-    c.arc(cx, cy, r + 8, 0, Math.PI * 2);
-    c.fillStyle = "#FBBF24";
-    c.fill();
-    c.beginPath();
-    c.arc(cx, cy, r, 0, Math.PI * 2);
-    c.clip();
-    c.drawImage(img, cx - r, cy - r, r * 2, r * 2);
-    c.restore();
+    const cy = 445;
+    [
+      [250, "rgba(56, 189, 248, 0.24)"],
+      [292, "rgba(251, 191, 36, 0.30)"],
+      [332, "rgba(251, 191, 36, 0.14)"]
+    ].forEach(([r, col]) => {
+      c.beginPath();
+      c.arc(cx, cy, r, 0, Math.PI * 2);
+      c.strokeStyle = col;
+      c.lineWidth = 1.5;
+      c.stroke();
+    });
+    for (let deg = 0; deg < 360; deg += 15) {
+      const rad = (deg * Math.PI) / 180;
+      const rIn = 286;
+      const rOut = deg % 45 === 0 ? 304 : 296;
+      c.beginPath();
+      c.moveTo(cx + rIn * Math.cos(rad), cy + rIn * Math.sin(rad));
+      c.lineTo(cx + rOut * Math.cos(rad), cy + rOut * Math.sin(rad));
+      c.strokeStyle = "rgba(251, 191, 36, 0.42)";
+      c.lineWidth = 1.5;
+      c.stroke();
+    }
 
+    // Text-width gold hairline rules above and below title stamp
+    c.textAlign = "center";
+    c.font = "700 22px 'JetBrains Mono', monospace";
+    const tw = c.measureText(stamp).width + 36;
+    c.strokeStyle = "rgba(251, 191, 36, 0.55)";
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(cx - tw / 2, 92);
+    c.lineTo(cx + tw / 2, 92);
+    c.moveTo(cx - tw / 2, 142);
+    c.lineTo(cx + tw / 2, 142);
+    c.stroke();
+    c.fillStyle = "#FDE68A";
+    c.fillText(stamp, cx, 125);
+
+    // Feathered 3D snow globe (offscreen radial mask)
+    const gSize = 480;
+    const gCan = document.createElement("canvas");
+    gCan.width = gSize;
+    gCan.height = gSize;
+    const gc = gCan.getContext("2d");
+    gc.drawImage(img, 0, 0, gSize, gSize);
+    gc.globalCompositeOperation = "destination-in";
+    const gMask = gc.createRadialGradient(gSize / 2, gSize / 2, gSize * 0.34, gSize / 2, gSize / 2, gSize * 0.49);
+    gMask.addColorStop(0, "rgba(0,0,0,1)");
+    gMask.addColorStop(1, "rgba(0,0,0,0)");
+    gc.fillStyle = gMask;
+    gc.fillRect(0, 0, gSize, gSize);
+    c.drawImage(gCan, cx - gSize / 2, cy - gSize / 2);
+
+    // Model title & subtitle
     c.fillStyle = "#F8FAFC";
     c.font = "700 44px 'IBM Plex Sans', sans-serif";
-    c.fillText(item.m.name, W / 2, 720);
+    c.fillText(item.m.name, cx, 752);
 
-    c.fillStyle = "#BAE6FD";
-    c.font = "600 24px 'JetBrains Mono', monospace";
-    c.fillText(`${item.lab.name}  ·  ${isMemorial ? "Season 1 Champion" : "Tiebreaker: Fewest Tokens"}`, W / 2, 772);
+    c.fillStyle = "#7DD3FC";
+    c.font = "600 22px 'JetBrains Mono', monospace";
+    c.fillText(`${item.lab.name.toUpperCase()}  ·  ${isMemorial ? "SEASON 1 MEMORIAL" : "TIEBREAKER: FEWEST TOKENS"}`, cx, 796);
+
+    // Engraved gold-hairline metric strip
+    c.strokeStyle = "rgba(251, 191, 36, 0.45)";
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(86, 845);
+    c.lineTo(W - 86, 845);
+    c.moveTo(86, 975);
+    c.lineTo(W - 86, 975);
+    c.stroke();
 
     const stats = [
       ["NET RETAINED", `${item.net}/${maxReqs} (${pct}%)`],
       ["WEIGHTED TES", `${item.tes.toFixed(1)}%`],
       ["CONTEXT TOKENS", fmtCompactTokens(item.tokens, item.tokensEst)]
     ];
-    const boxW = 290;
-    const gap = 28;
-    const startX = (W - (boxW * 3 + gap * 2)) / 2;
+    const colW = (W - 172) / 3;
     stats.forEach(([k, v], idx) => {
-      const bx = startX + idx * (boxW + gap);
-      const by = 835;
-      c.fillStyle = "rgba(15, 23, 42, 0.85)";
-      c.strokeStyle = "rgba(148, 163, 184, 0.28)";
-      c.lineWidth = 2;
-      c.fillRect(bx, by, boxW, 130);
-      c.strokeRect(bx, by, boxW, 130);
+      const bx = 86 + idx * colW;
+      if (idx > 0) {
+        c.beginPath();
+        c.moveTo(bx, 868);
+        c.lineTo(bx, 952);
+        c.strokeStyle = "rgba(148, 163, 184, 0.24)";
+        c.stroke();
+      }
       c.fillStyle = "#94A3B8";
       c.font = "600 18px 'JetBrains Mono', monospace";
-      c.fillText(k, bx + boxW / 2, by + 44);
+      c.fillText(k, bx + colW / 2, 892);
       c.fillStyle = "#F8FAFC";
-      c.font = "700 30px 'JetBrains Mono', monospace";
-      c.fillText(v, bx + boxW / 2, by + 94);
+      c.font = "700 32px 'JetBrains Mono', monospace";
+      c.fillText(v, bx + colW / 2, 940);
     });
 
     if (plaque) {
-      c.fillStyle = "rgba(251, 191, 36, 0.10)";
-      c.strokeStyle = "rgba(251, 191, 36, 0.40)";
-      c.fillRect(88, 1015, W - 176, 135);
-      c.strokeRect(88, 1015, W - 176, 135);
       c.fillStyle = "#FEF3C7";
       c.font = "500 22px 'IBM Plex Sans', sans-serif";
-      const words = plaque.split(" ");
-      let line = "";
-      let ly = 1062;
-      for (const w of words) {
-        const test = line ? `${line} ${w}` : w;
-        if (c.measureText(test).width > W - 240) {
-          c.fillText(line, W / 2, ly);
-          line = w;
-          ly += 34;
-        } else {
-          line = test;
-        }
-      }
-      if (line) c.fillText(line, W / 2, ly);
+      c.fillText(plaque, cx, 1042);
     }
 
+    // Bottom Snapped Geometric S seal
+    const sx = cx - 22;
+    const sy = 1138;
+    c.save();
+    c.translate(sx, sy);
+    c.scale(44 / 32, 44 / 32);
+    c.fillStyle = "#0A0F1C";
+    c.strokeStyle = "#29354D";
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.roundRect(0, 0, 32, 32, 8);
+    c.fill();
+    c.stroke();
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.lineWidth = 3.2;
+    c.strokeStyle = "#38BDF8";
+    c.beginPath();
+    c.moveTo(22.5, 7.5); c.lineTo(11, 7.5); c.quadraticCurveTo(9, 7.5, 9, 9.6);
+    c.lineTo(9, 12.4); c.quadraticCurveTo(9, 14.1, 11, 14.1); c.lineTo(18, 14.1);
+    c.stroke();
+    c.strokeStyle = "#10B981";
+    c.beginPath();
+    c.moveTo(14, 17.9); c.lineTo(21, 17.9); c.quadraticCurveTo(23, 17.9, 23, 19.6);
+    c.lineTo(23, 22.4); c.quadraticCurveTo(23, 24.5, 21, 24.5); c.lineTo(9.5, 24.5);
+    c.stroke();
+    c.strokeStyle = "#FF5722";
+    c.lineWidth = 2.4;
+    c.beginPath();
+    c.moveTo(5.5, 18.2); c.lineTo(26.5, 13.8);
+    c.stroke();
+    c.restore();
+
     c.fillStyle = "#64748B";
-    c.font = "600 20px 'JetBrains Mono', monospace";
-    c.fillText("VERIFIED ZERO-LLM PYTEST  ·  SPECSNAP.DEV", W / 2, 1265);
+    c.font = "600 18px 'JetBrains Mono', monospace";
+    c.fillText("EDITION 01  ·  733 ZERO-LLM PYTESTS", cx, 1218);
 
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
