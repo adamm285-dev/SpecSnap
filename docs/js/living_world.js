@@ -4,7 +4,7 @@
  */
 (function initLivingWorld() {
   const ACTIVE_SEASON = "winter";
-  const ASSET_VER = "20261228_tall1";
+  const ASSET_VER = "20261228_4k1";
   const SEASONS = ["winter", "spring", "summer", "fall"];
   const SCHEMES = ["dark", "light", "light dark"];
   const STORAGE_SEASON = "specsnap-season";
@@ -81,7 +81,8 @@
 
     const srcWebp = document.createElement("source");
     srcWebp.type = "image/webp";
-    srcWebp.srcset = `assets/seasons/${key}.webp?v=${ASSET_VER}`;
+    srcWebp.srcset = `assets/seasons/${key}.webp?v=${ASSET_VER} 1728w, assets/seasons/${key}-4k.webp?v=${ASSET_VER} 3456w`;
+    srcWebp.sizes = "100vw";
 
     const img = document.createElement("img");
     img.src = `assets/seasons/${key}.jpg?v=${ASSET_VER}`;

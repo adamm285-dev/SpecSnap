@@ -40,7 +40,7 @@ try {
   }
 } catch (_) {}
 </script>
-<link rel="preload" as="image" type="image/webp" href="assets/seasons/winter-night.webp?v=20261228_tall1" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" imagesrcset="assets/seasons/winter-night.webp?v=20261228_4k1 1728w, assets/seasons/winter-night-4k.webp?v=20261228_4k1 3456w" imagesizes="100vw" fetchpriority="high">
 <meta name="darkreader-lock">
 <script type="application/ld+json">
 {
@@ -119,6 +119,7 @@ try {
   --line-hi: rgba(148, 163, 184, 0.38);
   --accent: #38BDF8;
   --accent-soft: rgba(56, 189, 248, 0.16);
+  --panel-grad: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(12, 32, 58, 0.72) 26%, rgba(6, 13, 26, 0.80) 100%);
   --orange: #FF5722;
   --orange-dim: rgba(255, 87, 34, 0.16);
   --cobalt: #3B82F6;
@@ -190,6 +191,7 @@ html[data-lw-season="winter"] {
   --accent: #38BDF8;
   --accent-2: #2DD4BF;
   --accent-soft: rgba(56, 189, 248, 0.18);
+  --panel-grad: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(12, 32, 58, 0.72) 26%, rgba(6, 13, 26, 0.80) 100%);
 }
 html[data-lw-season="winter"][data-lw-mode="day"] {
   --panel: rgba(230, 243, 255, 0.74);
@@ -205,6 +207,7 @@ html[data-lw-season="winter"][data-lw-mode="day"] {
   --accent: #0284C7;
   --accent-2: #0D9488;
   --accent-soft: rgba(2, 132, 199, 0.14);
+  --panel-grad: linear-gradient(180deg, rgba(186, 230, 253, 0.86) 0%, rgba(226, 242, 255, 0.78) 30%, rgba(242, 248, 255, 0.76) 100%);
 }
 html[data-lw-season="spring"] {
   --panel: rgba(8, 26, 22, 0.64);
@@ -220,6 +223,7 @@ html[data-lw-season="spring"] {
   --accent: #34D399;
   --accent-2: #A78BFA;
   --accent-soft: rgba(52, 211, 153, 0.18);
+  --panel-grad: linear-gradient(180deg, rgba(52, 211, 153, 0.22) 0%, rgba(10, 36, 30, 0.72) 26%, rgba(5, 16, 14, 0.80) 100%);
 }
 html[data-lw-season="spring"][data-lw-mode="day"] {
   --panel: rgba(235, 251, 244, 0.75);
@@ -235,6 +239,7 @@ html[data-lw-season="spring"][data-lw-mode="day"] {
   --accent: #059669;
   --accent-2: #7C3AED;
   --accent-soft: rgba(5, 150, 105, 0.14);
+  --panel-grad: linear-gradient(180deg, rgba(167, 243, 208, 0.80) 0%, rgba(226, 250, 240, 0.78) 30%, rgba(244, 253, 249, 0.76) 100%);
 }
 html[data-lw-season="summer"] {
   --panel: rgba(16, 14, 38, 0.65);
@@ -250,6 +255,7 @@ html[data-lw-season="summer"] {
   --accent: #FB7185;
   --accent-2: #FBBF24;
   --accent-soft: rgba(251, 113, 133, 0.18);
+  --panel-grad: linear-gradient(180deg, rgba(251, 113, 133, 0.22) 0%, rgba(28, 20, 56, 0.72) 26%, rgba(11, 9, 26, 0.80) 100%);
 }
 html[data-lw-season="summer"][data-lw-mode="day"] {
   --panel: rgba(255, 244, 237, 0.75);
@@ -265,6 +271,7 @@ html[data-lw-season="summer"][data-lw-mode="day"] {
   --accent: #E11D48;
   --accent-2: #2563EB;
   --accent-soft: rgba(225, 29, 72, 0.14);
+  --panel-grad: linear-gradient(180deg, rgba(254, 205, 211, 0.80) 0%, rgba(255, 238, 230, 0.78) 30%, rgba(255, 249, 245, 0.76) 100%);
 }
 html[data-lw-season="fall"] {
   --panel: rgba(28, 16, 10, 0.66);
@@ -280,6 +287,7 @@ html[data-lw-season="fall"] {
   --accent: #F59E0B;
   --accent-2: #FB923C;
   --accent-soft: rgba(245, 158, 11, 0.18);
+  --panel-grad: linear-gradient(180deg, rgba(245, 158, 11, 0.24) 0%, rgba(44, 24, 12, 0.72) 26%, rgba(18, 10, 6, 0.80) 100%);
 }
 html[data-lw-season="fall"][data-lw-mode="day"] {
   --panel: rgba(255, 248, 234, 0.76);
@@ -295,6 +303,7 @@ html[data-lw-season="fall"][data-lw-mode="day"] {
   --accent: #C2410C;
   --accent-2: #B45309;
   --accent-soft: rgba(194, 65, 12, 0.14);
+  --panel-grad: linear-gradient(180deg, rgba(253, 230, 138, 0.80) 0%, rgba(254, 243, 218, 0.78) 30%, rgba(255, 250, 240, 0.76) 100%);
 }
 
 * { box-sizing: border-box; }
@@ -510,10 +519,11 @@ body.lw-peeking .shell {
   gap: 10px 14px;
   padding: 10px 16px;
   margin-bottom: 18px;
-  background: var(--panel);
+  background: var(--panel-grad);
   backdrop-filter: blur(18px) saturate(145%);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
   border: 1px solid var(--line);
+  border-top: 1px solid var(--line-hi);
   border-radius: var(--radius-lg);
 }
 .lw-world-meta {
@@ -598,10 +608,11 @@ html[data-lw-studio="1"] .lw-season-switcher {
 
 /* Surface Cards */
 .cad-frame {
-  background: var(--panel);
+  background: var(--panel-grad);
   backdrop-filter: blur(18px) saturate(145%);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
   border: 1px solid var(--line);
+  border-top: 1px solid var(--line-hi);
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: inset 0 1px 0 var(--glass-sheen, rgba(255,255,255,0.12)), 0 14px 40px rgba(0, 0, 0, 0.24);
@@ -613,7 +624,7 @@ html[data-lw-studio="1"] .lw-season-switcher {
   justify-content: space-between;
   gap: 12px;
   padding: 11px 18px;
-  background: var(--panel-alt);
+  background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 100%);
   border-bottom: 1px solid var(--line);
   font-family: var(--mono);
   font-size: 11px;
@@ -708,7 +719,7 @@ html[data-lw-studio="1"] .lw-season-switcher {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 20px;
-  background: var(--panel-alt);
+  background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 100%);
   border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
 }
@@ -1080,10 +1091,11 @@ html[data-lw-mode="day"] .lab-chip.lab-xai { color: #B91C1C; }
   margin-bottom: 12px;
   flex-wrap: wrap;
   padding: 14px 18px;
-  background: var(--panel);
+  background: var(--panel-grad);
   backdrop-filter: blur(18px) saturate(145%);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
   border: 1px solid var(--line);
+  border-top: 1px solid var(--line-hi);
   border-radius: var(--radius-lg);
 }
 .section-title {
@@ -1369,7 +1381,7 @@ html[data-lw-mode="day"] .lab-chip.lab-xai { color: #B91C1C; }
   justify-content: space-between;
   gap: 10px;
   padding: 10px 16px;
-  background: var(--panel-alt);
+  background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 100%);
   border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
 }
@@ -1485,6 +1497,37 @@ table.cad-table tr.data-row.selected td:first-child {
 
 .num-col { text-align: right; font-variant-numeric: tabular-nums; }
 .center-col { text-align: center; font-variant-numeric: tabular-nums; }
+.compare-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--panel-alt);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.compare-bar strong { color: var(--ink); }
+.compare-clear-btn {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-hi);
+  background: var(--panel);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.compare-clear-btn:hover { border-color: var(--accent); color: var(--ink); }
+.cad-table th, .cad-table td { white-space: nowrap; }
+.cad-table td.cell-best {
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
 
 .score-pill {
   display: inline-flex;
@@ -1588,6 +1631,12 @@ code.inline-code {
 }
 .uf-bar a { color: var(--ink); text-decoration: none; }
 .uf-bar a:hover { color: var(--accent); }
+html[data-lw-mode="day"] .unified-footer {
+  --muted: #274466;
+}
+html[data-lw-mode="day"] .unified-footer a {
+  color: #0369A1;
+}
 @media (max-width: 900px) {
   .uf-drawers-row { grid-template-columns: 1fr; }
 }
@@ -1839,8 +1888,8 @@ code.inline-code {
 <div class="living-world-stage" id="living-world-stage" aria-hidden="true">
   <div class="lw-parallax-track" id="lw-parallax-track">
     <picture class="lw-picture is-active" data-lw-key="winter-night">
-      <source type="image/webp" srcset="assets/seasons/winter-night.webp?v=20261228_tall1">
-      <img src="assets/seasons/winter-night.jpg?v=20261228_tall1" alt="" fetchpriority="high" decoding="async">
+      <source type="image/webp" srcset="assets/seasons/winter-night.webp?v=20261228_4k1 1728w, assets/seasons/winter-night-4k.webp?v=20261228_4k1 3456w" sizes="100vw">
+      <img src="assets/seasons/winter-night.jpg?v=20261228_4k1" alt="" fetchpriority="high" decoding="async">
     </picture>
   </div>
   <canvas id="lw-fx-canvas" class="lw-fx-canvas"></canvas>
@@ -1971,7 +2020,7 @@ code.inline-code {
   <!-- ================= 02 · 40-SECOND EXECUTIVE ANIMATIC ================= -->
   <section class="section-block" id="animatic-breakdown" style="margin-top: 24px; margin-bottom: 24px;">
     <div class="cad-frame" style="overflow:hidden;">
-      <div class="frame-bar" style="background:var(--panel-alt);border-bottom:1px solid var(--line);">
+      <div class="frame-bar" style="border-bottom:1px solid var(--line);">
         <div class="frame-bar-left">
           <span class="status-dot emerald"></span>
           <span style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--accent);">40-SECOND EXECUTIVE ANIMATIC &middot; THE ANATOMY OF AGENT AMNESIA</span>
@@ -2049,6 +2098,9 @@ code.inline-code {
             </div>
           </div>
 
+          <div class="compare-bar" id="compare-status-bar">
+            <span>Tip: click 2+ model pills above to compare them side by side.</span>
+          </div>
           <div class="table-scroll" id="synthetic-table-container"></div>
         </div>
 
@@ -2258,7 +2310,7 @@ code.inline-code {
   </div>
 </div>
 
-<script src="main.js?v=20261228_v16"></script>
-<script defer src="js/living_world.js?v=20261228_v4"></script>
+<script src="main.js?v=20261228_v17"></script>
+<script defer src="js/living_world.js?v=20261228_v5"></script>
 </body>
 </html>

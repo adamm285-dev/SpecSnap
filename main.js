@@ -13,7 +13,7 @@ const state = {
   lbView: "top",              // "top" | "labs"
   lbShowAll: false,           // collapsed lower field by default
   tableTierFilter: "summary", // "summary" | "4" | "3" | "2" | "1"
-  tableModelFilter: "all",    // "all" | "gemini" | "claude" | "grok"
+  selectedModels: new Set(),  // empty = All Models; >= 1 = multi-select compare
   selectedRunId: "t4-gemini"
 };
 
@@ -319,184 +319,217 @@ function renderHeroLeaderboard() {
   });
 }
 
+function updateCompareBar() {
+  const bar = document.getElementById("compare-status-bar");
+  if (!bar) return;
+  if (state.selectedModels.size === 0) {
+    bar.innerHTML = `<span>Tip: click 2+ model pills above to compare them side by side.</span>`;
+    return;
+  }
+  const names = [...state.selectedModels]
+    .map((id) => DATA.models.find((m) => m.id === id)?.name || id)
+    .join(", ");
+  bar.innerHTML = `
+    <span>Comparing <strong>${state.selectedModels.size}</strong> ${state.selectedModels.size === 1 ? "model" : "models"}: ${names}</span>
+    <button type="button" class="compare-clear-btn" id="compare-clear-btn">Clear selection</button>
+  `;
+  const clearBtn = document.getElementById("compare-clear-btn");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      state.selectedModels.clear();
+      syncModelFilterPills();
+      syncSelectionToFilters();
+    });
+  }
+}
+
+function syncModelFilterPills() {
+  document.querySelectorAll("#model-filter-tabs .pill-btn").forEach((btn) => {
+    const val = btn.getAttribute("data-model-filter");
+    const isAll = val === "all";
+    btn.classList.toggle("active", isAll ? state.selectedModels.size === 0 : state.selectedModels.has(val));
+  });
+  updateCompareBar();
+}
+
 function renderSyntheticTable() {
   const container = document.getElementById("synthetic-table-container");
   if (!container) return;
 
+  const tiers = [1, 2, 3, 4];
+  const sumModelNet = (mId) => tiers.reduce((acc, t) => acc + (findRun(t, mId)?.net || 0), 0);
+  const sumModelRaw = (mId) => tiers.reduce((acc, t) => acc + (findRun(t, mId)?.raw || 0), 0);
+  const sumModelTes = (mId) => tiers.reduce((acc, t) => {
+    const r = findRun(t, mId);
+    return acc + (r ? r.tes * r.maxReqs : 0);
+  }, 0) / 70.0;
+  const sumModelTokens = (mId) => tiers.reduce((acc, t) => acc + (findRun(t, mId)?.tokens || 0), 0);
+  const sumModelTurns = (mId) => tiers.reduce((acc, t) => acc + (findRun(t, mId)?.turnsTotal || 0), 0);
+
+  const sortModelsByRank = (list) => [...list].sort((a, b) => {
+    const netDiff = sumModelNet(b.id) - sumModelNet(a.id);
+    if (netDiff !== 0) return netDiff;
+    const tesDiff = sumModelTes(b.id) - sumModelTes(a.id);
+    if (Math.abs(tesDiff) > 0.05) return tesDiff;
+    return sumModelTokens(a.id) - sumModelTokens(b.id);
+  });
+
   if (state.tableTierFilter === "summary") {
-    if (state.tableModelFilter !== "all") {
-      const m = DATA.models.find((x) => x.id === state.tableModelFilter);
-      if (m) {
-        const tierOrder = [4, 3, 2, 1];
-        const mRuns = tierOrder.map((t) => findRun(t, m.id)).filter(Boolean);
-        const sumRaw = mRuns.reduce((acc, r) => acc + r.raw, 0);
-        const sumNet = mRuns.reduce((acc, r) => acc + r.net, 0);
-        const sumTokens = mRuns.reduce((acc, r) => acc + r.tokens, 0);
-        const sumTurns = mRuns.reduce((acc, r) => acc + r.turnsTotal, 0);
-        const isEst = mRuns.some((r) => Boolean(r.tokensEst));
-        const unit = m.id === "grok" ? "calls" : "turns";
-        const weightedTes = mRuns.reduce((acc, r) => acc + r.tes * r.maxReqs, 0) / 70.0;
+    // Case A: Default All Models -> clean 12-row vertical matrix
+    if (state.selectedModels.size === 0) {
+      const models = sortModelsByRank(DATA.models);
+      let html = `
+        <table class="cad-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Model</th>
+              <th class="center-col">T1 (/2)</th>
+              <th class="center-col">T2 (/8)</th>
+              <th class="center-col">T3 (/24)</th>
+              <th class="center-col">T4 (/36)</th>
+              <th class="center-col">Overall (/70)</th>
+              <th class="num-col">TES</th>
+              <th class="num-col">Tokens</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      models.forEach((m, idx) => {
         const overallId = `overall-${m.id}`;
-        const isOverallSel = state.selectedRunId === overallId;
+        const isRowSel = state.selectedRunId === overallId;
+        const totNet = sumModelNet(m.id);
+        const totPct = ((totNet / 70) * 100).toFixed(1);
+        const totCls = scoreClass(totNet, 70);
+        const wTes = sumModelTes(m.id).toFixed(1);
+        const isEst = tiers.some((t) => Boolean(findRun(t, m.id)?.tokensEst));
+        const totTok = fmtCompactTokens(sumModelTokens(m.id), isEst);
 
-        let html = `
-          <table class="cad-table">
-            <thead>
-              <tr>
-                <th>Tier (${m.name})</th>
-                <th class="center-col">Outcome</th>
-                <th class="center-col">Raw Retained</th>
-                <th class="center-col">Net Retained</th>
-                <th class="num-col">TES</th>
-                <th>Turns or Calls</th>
-                <th class="num-col">Context Tokens</th>
-              </tr>
-            </thead>
-            <tbody>
-        `;
-
-        mRuns.forEach((r) => {
+        const tierCell = (t) => {
+          const r = findRun(t, m.id);
+          if (!r) return `<td class="center-col">-</td>`;
           const cls = scoreClass(r.net, r.maxReqs);
           const isSel = r.id === state.selectedRunId;
-          const rawPct = ((r.raw / r.maxReqs) * 100).toFixed(1);
-          const netPct = ((r.net / r.maxReqs) * 100).toFixed(1);
-          html += `
-            <tr class="data-row ${isSel ? "selected" : ""}" data-run-id="${r.id}">
-              <td><code>${r.tierName}</code></td>
-              <td class="center-col"><span class="score-pill low">${r.outcome}</span></td>
-              <td class="center-col">${r.raw} / ${r.maxReqs} (${rawPct}%)</td>
-              <td class="center-col"><span class="score-pill ${cls}">${r.net} / ${r.maxReqs} (${netPct}%)</span></td>
-              <td class="num-col">${r.tes.toFixed(1)}%</td>
-              <td>${r.turnsLabel}</td>
-              <td class="num-col">${fmtTokens(r.tokens, r.tokensEst)}</td>
-            </tr>
-          `;
-        });
+          return `<td class="center-col" data-run-id="${r.id}" style="${isSel ? "background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);" : "cursor:pointer;"}"><span class="score-pill ${cls}">${r.net}/${r.maxReqs}</span></td>`;
+        };
 
-        const totCls = scoreClass(sumNet, 70);
         html += `
-          <tr class="data-row ${isOverallSel ? "selected" : ""}" data-run-id="${overallId}">
-            <td style="background:var(--panel-alt);border-top:2px solid var(--line-hi);"><strong>Overall (of 70)</strong></td>
-            <td class="center-col" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);"><span class="score-pill low">FAIL</span></td>
-            <td class="center-col" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);">${sumRaw} / 70 (${((sumRaw / 70) * 100).toFixed(1)}%)</td>
-            <td class="center-col" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);"><span class="score-pill ${totCls}">${sumNet} / 70 (${((sumNet / 70) * 100).toFixed(1)}%)</span></td>
-            <td class="num-col" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);">${weightedTes.toFixed(1)}%</td>
-            <td style="background:var(--panel-alt);border-top:2px solid var(--line-hi);">${sumTurns} ${unit}</td>
-            <td class="num-col" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);">${fmtTokens(sumTokens, isEst)}</td>
+          <tr class="data-row ${isRowSel ? "selected" : ""}" data-run-id="${overallId}">
+            <td>${idx + 1}</td>
+            <td><strong>${m.name}</strong></td>
+            ${tierCell(1)}
+            ${tierCell(2)}
+            ${tierCell(3)}
+            ${tierCell(4)}
+            <td class="center-col"><span class="score-pill ${totCls}">${totNet}/70 (${totPct}%)</span></td>
+            <td class="num-col">${wTes}%</td>
+            <td class="num-col">${totTok}</td>
           </tr>
         `;
+      });
 
-        html += `</tbody></table>`;
-        container.innerHTML = html;
-        container.querySelectorAll("tr.data-row").forEach((tr) => {
-          tr.addEventListener("click", () => {
-            selectRunById(tr.getAttribute("data-run-id"));
-          });
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+      container.querySelectorAll("[data-run-id]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectRunById(el.getAttribute("data-run-id"));
         });
-        return;
-      }
+      });
+      return;
     }
 
-    const tiers = [
-      { t: 1, max: 2 },
-      { t: 2, max: 8 },
-      { t: 3, max: 24 },
-      { t: 4, max: 36 }
-    ];
-
-    // Sort models descending by total net retention, then TES, then tokens
-    const sumModelNet = (mId) => [1, 2, 3, 4].reduce((acc, t) => acc + (findRun(t, mId)?.net || 0), 0);
-    const sumModelTes = (mId) => [1, 2, 3, 4].reduce((acc, t) => {
-      const r = findRun(t, mId);
-      return acc + (r ? r.tes * r.maxReqs : 0);
-    }, 0) / 70.0;
-    const sumModelTokens = (mId) => [1, 2, 3, 4].reduce((acc, t) => acc + (findRun(t, mId)?.tokens || 0), 0);
-
-    const models = [...DATA.models].sort((a, b) => {
-      const netDiff = sumModelNet(b.id) - sumModelNet(a.id);
-      if (netDiff !== 0) return netDiff;
-      const tesDiff = sumModelTes(b.id) - sumModelTes(a.id);
-      if (Math.abs(tesDiff) > 0.05) return tesDiff;
-      return sumModelTokens(a.id) - sumModelTokens(b.id);
-    });
-
+    // Case B: Multi-select Side-by-Side Comparison
+    const selModels = sortModelsByRank(DATA.models.filter((m) => state.selectedModels.has(m.id)));
+    const multi = selModels.length >= 2;
     let html = `
       <table class="cad-table">
         <thead>
           <tr>
-            <th>Tier</th>
-            ${models.map((m) => `<th class="center-col" data-run-id="overall-${m.id}" style="cursor:pointer;">${m.name}</th>`).join("")}
+            <th>Metric / Tier</th>
+            ${selModels.map((m) => `<th class="center-col" data-run-id="overall-${m.id}" style="cursor:pointer;">${m.name}</th>`).join("")}
           </tr>
         </thead>
         <tbody>
     `;
 
-    tiers.forEach((tierObj) => {
-      const renderCell = (r) => {
-        if (!r) return `<td class="center-col">-</td>`;
-        const cls = scoreClass(r.net, tierObj.max);
+    [4, 3, 2, 1].forEach((t) => {
+      const runs = selModels.map((m) => findRun(t, m.id));
+      const maxNet = Math.max(...runs.map((r) => (r ? r.net : -1)));
+      const maxReqs = runs.find(Boolean)?.maxReqs || 0;
+      html += `<tr><td><strong>Tier ${t}</strong> (of ${maxReqs})</td>`;
+      runs.forEach((r) => {
+        if (!r) {
+          html += `<td class="center-col">-</td>`;
+          return;
+        }
+        const cls = scoreClass(r.net, r.maxReqs);
+        const pct = ((r.net / r.maxReqs) * 100).toFixed(1);
+        const isBest = multi && r.net === maxNet && maxNet > 0;
         const isSel = r.id === state.selectedRunId;
-        const pct = ((r.net / tierObj.max) * 100).toFixed(1);
-        return `
-          <td class="center-col" data-run-id="${r.id}" style="${isSel ? "background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);" : "cursor:pointer;"}">
-            <span class="score-pill ${cls}">${r.net} / ${tierObj.max} (${pct}%)</span>
-          </td>
-        `;
-      };
-
-      const firstRun = findRun(tierObj.t, models[0].id);
-      html += `
-        <tr class="data-row" data-row-default="${firstRun ? firstRun.id : ""}">
-          <td><strong>Tier ${tierObj.t}</strong> (of ${tierObj.max})</td>
-          ${models.map((m) => renderCell(findRun(tierObj.t, m.id))).join("")}
-        </tr>
-      `;
+        html += `<td class="center-col ${isBest ? "cell-best" : ""}" data-run-id="${r.id}" style="${isSel ? "box-shadow:inset 0 0 0 1px var(--accent);" : "cursor:pointer;"}"><span class="score-pill ${cls}">${r.net}/${r.maxReqs} (${pct}%)</span> <span style="font-size:10.5px;color:var(--muted);">· ${r.tes.toFixed(1)}% TES</span></td>`;
+      });
+      html += `</tr>`;
     });
 
-    // Overall 70-requirement composite summary row
-    const sumModel = (mId) => [1, 2, 3, 4].reduce((acc, t) => acc + (findRun(t, mId)?.net || 0), 0);
+    const maxTotNet = Math.max(...selModels.map((m) => sumModelNet(m.id)));
+    html += `<tr class="data-row"><td style="background:var(--panel-alt);border-top:2px solid var(--line-hi);"><strong>Overall (of 70)</strong></td>`;
+    selModels.forEach((m) => {
+      const net = sumModelNet(m.id);
+      const pct = ((net / 70) * 100).toFixed(1);
+      const cls = scoreClass(net, 70);
+      const isBest = multi && net === maxTotNet;
+      html += `<td class="center-col ${isBest ? "cell-best" : ""}" data-run-id="overall-${m.id}" style="background:var(--panel-alt);border-top:2px solid var(--line-hi);cursor:pointer;"><span class="score-pill ${cls}">${net}/70 (${pct}%)</span></td>`;
+    });
+    html += `</tr>`;
 
-    const renderTotCell = (val, mId) => {
-      const cls = scoreClass(val, 70);
-      const pct = ((val / 70) * 100).toFixed(1);
-      const overallId = `overall-${mId}`;
-      const isSel = state.selectedRunId === overallId;
-      return `<td class="center-col" data-run-id="${overallId}" style="${isSel ? "background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);" : "background:var(--panel-alt);"}border-top:2px solid var(--line-hi);cursor:pointer;"><span class="score-pill ${cls}">${val} / 70 (${pct}%)</span></td>`;
-    };
+    const maxTes = Math.max(...selModels.map((m) => sumModelTes(m.id)));
+    html += `<tr><td>Weighted TES</td>`;
+    selModels.forEach((m) => {
+      const val = sumModelTes(m.id);
+      const isBest = multi && Math.abs(val - maxTes) < 0.05;
+      html += `<td class="center-col ${isBest ? "cell-best" : ""}">${val.toFixed(1)}%</td>`;
+    });
+    html += `</tr>`;
 
-    html += `
-      <tr class="data-row" data-row-default="overall-${models[0] ? models[0].id : "codex_6_2"}">
-        <td style="background:var(--panel-alt);border-top:2px solid var(--line-hi);"><strong>Overall</strong> (of 70)</td>
-        ${models.map((m) => renderTotCell(sumModel(m.id), m.id)).join("")}
-      </tr>
-    `;
+    const minTurns = Math.min(...selModels.map((m) => sumModelTurns(m.id)));
+    html += `<tr><td>Total Turns / Calls</td>`;
+    selModels.forEach((m) => {
+      const val = sumModelTurns(m.id);
+      const unit = m.id === "grok" ? "calls" : "turns";
+      const isBest = multi && val === minTurns;
+      html += `<td class="center-col ${isBest ? "cell-best" : ""}">${val} ${unit}</td>`;
+    });
+    html += `</tr>`;
 
-    html += `</tbody></table>`;
+    const minTok = Math.min(...selModels.map((m) => sumModelTokens(m.id)));
+    html += `<tr><td>Context Tokens</td>`;
+    selModels.forEach((m) => {
+      const val = sumModelTokens(m.id);
+      const isEst = tiers.some((t) => Boolean(findRun(t, m.id)?.tokensEst));
+      const isBest = multi && val === minTok;
+      html += `<td class="center-col ${isBest ? "cell-best" : ""}">${fmtTokens(val, isEst)}</td>`;
+    });
+    html += `</tr></tbody></table>`;
+
     container.innerHTML = html;
-
     container.querySelectorAll("[data-run-id]").forEach((el) => {
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         selectRunById(el.getAttribute("data-run-id"));
       });
     });
-    // Also allow clicking the row header cell to select the first model in that row
-    container.querySelectorAll("tr.data-row[data-row-default]").forEach((tr) => {
-      tr.addEventListener("click", () => {
-        const defId = tr.getAttribute("data-row-default");
-        if (defId) selectRunById(defId);
-      });
-    });
     return;
   }
 
-  // Detailed Single-Tier or Filtered Table
+  // Case C: Detailed Single-Tier Table
   const tierNum = Number(state.tableTierFilter);
   const rows = DATA.syntheticRuns
     .filter(
       (r) =>
         r.tier === tierNum &&
-        (state.tableModelFilter === "all" || r.modelId === state.tableModelFilter)
+        (state.selectedModels.size === 0 || state.selectedModels.has(r.modelId))
     )
     .sort((a, b) => {
       if (b.net !== a.net) return b.net - a.net;
@@ -692,15 +725,16 @@ document.querySelectorAll("[data-exp-tab]").forEach((btn) => {
 
 // Table Filter Tabs
 function syncSelectionToFilters() {
-  if (state.tableModelFilter === "all") {
+  if (state.selectedModels.size !== 1) {
     renderSyntheticTable();
     return;
   }
+  const singleId = [...state.selectedModels][0];
   if (state.tableTierFilter === "summary") {
-    selectRunById(`overall-${state.tableModelFilter}`, { pulseInspector: true });
+    selectRunById(`overall-${singleId}`, { pulseInspector: true });
     return;
   }
-  const run = findRun(Number(state.tableTierFilter), state.tableModelFilter);
+  const run = findRun(Number(state.tableTierFilter), singleId);
   if (run) {
     selectRunById(run.id, { pulseInspector: true });
   } else {
@@ -719,12 +753,20 @@ document.querySelectorAll("#tier-filter-tabs .tab-btn").forEach((btn) => {
 
 document.querySelectorAll("#model-filter-tabs .pill-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll("#model-filter-tabs .pill-btn").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    state.tableModelFilter = btn.getAttribute("data-model-filter");
+    const val = btn.getAttribute("data-model-filter");
+    if (val === "all") {
+      state.selectedModels.clear();
+    } else if (state.selectedModels.has(val)) {
+      state.selectedModels.delete(val);
+    } else {
+      state.selectedModels.add(val);
+    }
+    syncModelFilterPills();
     syncSelectionToFilters();
   });
 });
+
+updateCompareBar();
 
 // ================= INITIALIZE =================
 renderHeroLeaderboard();
