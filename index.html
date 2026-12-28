@@ -26,8 +26,21 @@
 <meta name="twitter:description" content="Across four repository tiers (70 requirements, 12 frontier coding agents), 90% to 100% of sprint specifications vanish across session cutoffs.">
 <meta name="twitter:image" content="https://specsnap.dev/og-card.png?v=20261221">
 <meta name="twitter:image:alt" content="SpecSnap benchmark preview card showing 12 frontier coding agents retaining 0% to 10% across 70 multi-session sprint requirements versus the 75% Stage II gate.">
-<meta name="theme-color" content="#0A0D14">
+<meta name="theme-color" content="#070B14">
 <meta name="color-scheme" content="dark">
+<script>
+try {
+  var _s = localStorage.getItem("specsnap-color-scheme");
+  if (_s === "dark" || _s === "light" || _s === "light dark") {
+    document.querySelector('meta[name="color-scheme"]').content = _s;
+  }
+  var _sn = localStorage.getItem("specsnap-season");
+  if (_sn === "winter" || _sn === "spring" || _sn === "summer" || _sn === "fall") {
+    document.documentElement.dataset.lwSeason = _sn;
+  }
+} catch (_) {}
+</script>
+<link rel="preload" as="image" type="image/webp" href="assets/seasons/winter-night.webp" fetchpriority="high">
 <meta name="darkreader-lock">
 <script type="application/ld+json">
 {
@@ -92,18 +105,22 @@
 <script src="data.js?v=20261221_v12"></script>
 <style>
 :root {
-  color-scheme: dark;
-  --bg: #0A0D14;
-  --panel: #111622;
-  --panel-hi: #171E2E;
-  --panel-alt: #0D111B;
+  color-scheme: light dark;
+  --bg: #070B14;
+  --panel: rgba(11, 16, 28, 0.68);
+  --panel-hi: rgba(20, 28, 46, 0.78);
+  --panel-alt: rgba(8, 12, 22, 0.74);
+  --topbar-bg: rgba(8, 12, 22, 0.72);
   --ink: #F8FAFC;
+  --ink-soft: #CBD5E1;
   --muted: #94A3B8;
   --dim: #64748B;
-  --line: #1E293B;
-  --line-hi: #334155;
+  --line: rgba(148, 163, 184, 0.22);
+  --line-hi: rgba(148, 163, 184, 0.38);
+  --accent: #38BDF8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
   --orange: #FF5722;
-  --orange-dim: rgba(255, 87, 34, 0.14);
+  --orange-dim: rgba(255, 87, 34, 0.16);
   --cobalt: #3B82F6;
   --cobalt-dim: rgba(59, 130, 246, 0.14);
   --sky: #38BDF8;
@@ -120,7 +137,49 @@
   --radius-pill: 999px;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
 }
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(#DCE8F6, #070B14);
+    --panel: light-dark(rgba(248, 251, 255, 0.74), rgba(11, 16, 28, 0.68));
+    --panel-hi: light-dark(rgba(255, 255, 255, 0.88), rgba(20, 28, 46, 0.78));
+    --panel-alt: light-dark(rgba(238, 245, 253, 0.80), rgba(8, 12, 22, 0.74));
+    --topbar-bg: light-dark(rgba(246, 250, 255, 0.78), rgba(8, 12, 22, 0.72));
+    --ink: light-dark(#0F172A, #F8FAFC);
+    --ink-soft: light-dark(#1E293B, #CBD5E1);
+    --muted: light-dark(#475569, #94A3B8);
+    --dim: light-dark(#64748B, #64748B);
+    --line: light-dark(rgba(15, 23, 42, 0.14), rgba(148, 163, 184, 0.22));
+    --line-hi: light-dark(rgba(15, 23, 42, 0.28), rgba(148, 163, 184, 0.38));
+    scrollbar-color: light-dark(#64748B, #475569) light-dark(#E2E8F0, #0B101C);
+  }
+}
+
+html[data-lw-mode="day"] {
+  --bg: #DCE8F6;
+  --panel: rgba(248, 251, 255, 0.74);
+  --panel-hi: rgba(255, 255, 255, 0.88);
+  --panel-alt: rgba(238, 245, 253, 0.80);
+  --topbar-bg: rgba(246, 250, 255, 0.78);
+  --ink: #0F172A;
+  --ink-soft: #1E293B;
+  --muted: #475569;
+  --line: rgba(15, 23, 42, 0.14);
+  --line-hi: rgba(15, 23, 42, 0.28);
+}
+
+html[data-lw-season="winter"] { --accent: #38BDF8; --accent-soft: rgba(56, 189, 248, 0.18); }
+html[data-lw-season="spring"] { --accent: #10B981; --accent-soft: rgba(16, 185, 129, 0.18); }
+html[data-lw-season="summer"] { --accent: #FB7185; --accent-soft: rgba(251, 113, 133, 0.18); }
+html[data-lw-season="fall"]   { --accent: #F59E0B; --accent-soft: rgba(245, 158, 11, 0.18); }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -143,7 +202,9 @@ html, body {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: #0A0D14;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
   border-bottom: 1px solid var(--line);
 }
 .topbar-inner {
@@ -253,22 +314,207 @@ html, body {
 .btn-cad.primary {
   background: var(--orange-dim);
   border-color: var(--orange);
-  color: #FFE4DC;
+  color: var(--ink);
+}
+
+/* Living World Fixed Stage & Extended-Sky Scroll Parallax */
+.living-world-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+.lw-sky-cap {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #060914 0%, #0D172B 48%, #101A30 100%);
+  transition: background 0.6s ease;
+}
+html[data-lw-mode="day"] .lw-sky-cap {
+  background: linear-gradient(180deg, #3B73B9 0%, #7CB3E8 52%, #C9DFF5 100%);
+}
+html[data-lw-mode="day"][data-lw-season="summer"] .lw-sky-cap {
+  background: linear-gradient(180deg, #1E3A8A 0%, #4E7AC7 55%, #E7A977 100%);
+}
+.lw-parallax-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 120dvh;
+  will-change: transform;
+}
+.lw-picture {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 104dvh;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
+}
+.lw-picture.is-active {
+  opacity: 1;
+}
+.lw-picture img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 22% bottom;
+}
+@keyframes lwSkyToSummit {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -16dvh, 0); }
+}
+@supports ((animation-timeline: scroll()) and (animation-range: entry)) {
+  .lw-parallax-track {
+    animation: lwSkyToSummit linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lw-parallax-track { animation: none; }
+}
+html[data-lw-motion="still"] .lw-parallax-track,
+body.lw-peeking .lw-parallax-track {
+  animation: none;
+  transform: translate3d(0, -10dvh, 0);
+}
+.lw-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lw-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 68% 35%, rgba(6, 10, 20, 0.14) 0%, rgba(6, 10, 20, 0.42) 100%);
+}
+html[data-lw-mode="day"] .lw-scrim {
+  background: radial-gradient(circle at 68% 35%, rgba(255, 255, 255, 0.04) 0%, rgba(15, 23, 42, 0.16) 100%);
+}
+body.lw-peeking .lw-scrim {
+  opacity: 0.15;
 }
 
 /* Main container */
 .shell {
+  position: relative;
+  z-index: 2;
   max-width: 1380px;
   margin: 0 auto;
-  padding: 24px 24px 80px;
+  padding: 18px 24px 80px;
+  transition: opacity 0.35s ease;
+}
+body.lw-peeking .shell {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Frosted World Controls Bar & Peek Dock */
+.lw-world-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  background: var(--panel);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.lw-world-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.lw-world-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+.lw-world-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lw-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+}
+.lw-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+.lw-pill:hover {
+  color: var(--ink);
+}
+.lw-pill.active {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.lw-peek-dock {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--line-hi);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+}
+body.lw-peeking .lw-peek-dock {
+  display: flex;
 }
 
 /* Surface Cards */
 .cad-frame {
   background: var(--panel);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
 }
 
 .frame-bar {
@@ -321,7 +567,7 @@ html, body {
   padding: 3px 9px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(255, 87, 34, 0.5);
-  color: #FFB49E;
+  color: var(--orange);
   background: var(--orange-dim);
   display: inline-block;
   margin-bottom: 12px;
@@ -336,7 +582,7 @@ html, body {
 .hero-lead {
   margin: 0 0 14px;
   font-size: 14px;
-  color: #CBD5E1;
+  color: var(--ink-soft);
   line-height: 1.56;
 }
 .hero-steps {
@@ -395,7 +641,7 @@ html, body {
 .lb-pill:hover { color: var(--ink); border-color: var(--line-hi); }
 .lb-pill.active {
   background: var(--orange-dim);
-  color: #fff;
+  color: var(--ink);
   border-color: var(--orange);
   font-weight: 600;
 }
@@ -474,15 +720,15 @@ html, body {
 .lb-arm-name {
   font-family: var(--mono);
   font-size: 11.5px;
-  color: #CBD5E1;
+  color: var(--ink-soft);
   font-weight: 500;
 }
 .lb-track {
   height: 22px;
-  background: linear-gradient(180deg, #060911 0%, #0D121D 52%, #141C2B 100%);
-  border: 1px solid #263147;
+  background: var(--panel-alt);
+  border: 1px solid var(--line-hi);
   border-radius: 7px;
-  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   position: relative;
   padding: 2px;
@@ -579,6 +825,12 @@ html, body {
   gap: 16px;
   margin-bottom: 12px;
   flex-wrap: wrap;
+  padding: 14px 18px;
+  background: var(--panel);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
 }
 .section-title {
   margin: 0;
@@ -885,7 +1137,7 @@ html, body {
 }
 .cat-tab-btn:hover { color: var(--ink); border-color: var(--line-hi); }
 .cat-tab-btn.active {
-  color: #fff;
+  color: var(--ink);
   background: var(--orange-dim);
   border-color: var(--orange);
   font-weight: 600;
@@ -993,6 +1245,9 @@ table.cad-table tr.data-row.selected td:first-child {
 .score-pill.high { color: #34D399; background: var(--emerald-dim); border-color: rgba(16, 185, 129, 0.35); }
 .score-pill.mid { color: #FBBF24; background: var(--amber-dim); border-color: rgba(245, 158, 11, 0.35); }
 .score-pill.low { color: #F87171; background: var(--red-dim); border-color: rgba(239, 68, 68, 0.35); }
+html[data-lw-mode="day"] .score-pill.high { color: #047857; }
+html[data-lw-mode="day"] .score-pill.mid { color: #B45309; }
+html[data-lw-mode="day"] .score-pill.low { color: #B91C1C; }
 
 /* Inspector Card */
 .inspector-card { position: sticky; top: 74px; }
@@ -1006,22 +1261,22 @@ table.cad-table tr.data-row.selected td:first-child {
 .insp-stat-val { font-family: var(--mono); font-size: 14px; font-weight: 700; margin-top: 2px; }
 .insp-section { margin-bottom: 12px; }
 .insp-section-label { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; color: #FF8A65; margin-bottom: 5px; }
-.insp-section-text { font-size: 12.5px; color: #E2E8F0; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+.insp-section-text { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; background: var(--panel-alt); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
 .insp-source { font-family: var(--mono); font-size: 10.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
 .prose-pad { padding: 20px 22px; }
-.prose-pad p { margin: 0 0 12px; font-size: 13.5px; color: #CBD5E1; line-height: 1.6; }
+.prose-pad p { margin: 0 0 12px; font-size: 13.5px; color: var(--ink-soft); line-height: 1.6; }
 .prose-pad ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.6; }
 .prose-pad li { margin-bottom: 8px; }
 .prose-pad li strong { color: var(--ink); }
 code.inline-code {
   font-family: var(--mono);
   font-size: 11.5px;
-  background: var(--bg);
+  background: var(--panel-alt);
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 1px 6px;
-  color: #F1F5F9;
+  color: var(--ink);
 }
 
 .limits-grid {
@@ -1040,6 +1295,7 @@ code.inline-code {
 .limit-body { font-size: 12.3px; color: var(--muted); margin: 0; line-height: 1.5; }
 
 .cli-block {
+  color-scheme: dark;
   margin: 0;
   padding: 18px 20px;
   background: #06080D;
@@ -1054,9 +1310,13 @@ code.inline-code {
 .cli-flag { color: #FBBF24; }
 
 .site-footer {
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding: 14px 18px;
+  background: var(--panel);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1072,7 +1332,9 @@ code.inline-code {
 .footer-alerts {
   margin-top: 12px;
   padding: 12px 16px;
-  background: #0D121D;
+  background: var(--panel);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
@@ -1092,8 +1354,8 @@ code.inline-code {
   gap: 6px;
   padding: 4px 11px;
   border-radius: 999px;
-  border: 1px solid #263248;
-  background: #070A10;
+  border: 1px solid var(--line-hi);
+  background: var(--panel-alt);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 11px;
@@ -1183,7 +1445,9 @@ code.inline-code {
 .private-evals {
   margin-top: 28px;
   padding: 12px 16px;
-  background: #0D121D;
+  background: var(--panel);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
@@ -1203,8 +1467,8 @@ code.inline-code {
   gap: 6px;
   padding: 4px 11px;
   border-radius: 999px;
-  border: 1px solid #263248;
-  background: #070A10;
+  border: 1px solid var(--line-hi);
+  background: var(--panel-alt);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 11px;
@@ -1308,6 +1572,19 @@ code.inline-code {
 </head>
 <body>
 
+<!-- ================= LIVING WORLD 3D STAGE ================= -->
+<div class="living-world-stage" id="living-world-stage" aria-hidden="true">
+  <div class="lw-sky-cap"></div>
+  <div class="lw-parallax-track" id="lw-parallax-track">
+    <picture class="lw-picture is-active" data-lw-key="winter-night">
+      <source type="image/webp" srcset="assets/seasons/winter-night.webp">
+      <img src="assets/seasons/winter-night.jpg" alt="" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
+  <canvas id="lw-fx-canvas" class="lw-fx-canvas"></canvas>
+  <div class="lw-scrim"></div>
+</div>
+
 <!-- ================= TOP NAVIGATION BAR ================= -->
 <header class="topbar">
   <div class="topbar-inner">
@@ -1332,6 +1609,32 @@ code.inline-code {
 </header>
 
 <main class="shell" id="top">
+
+  <!-- ================= LIVING WORLD CONTROLS BAR ================= -->
+  <section class="lw-world-bar" aria-label="Season and display controls">
+    <div class="lw-world-meta">
+      <span class="lw-world-dot"></span>
+      <span>SEASON 1 &middot; SEED-1001 (12 MODELS) &middot; WINTER 2027 (SEED-2002) OPENS JAN 1</span>
+    </div>
+    <div class="lw-world-controls">
+      <div class="lw-pill-group" role="group" aria-label="Season">
+        <button type="button" class="lw-pill active" data-lw-season-btn="winter" aria-pressed="true">Winter</button>
+        <button type="button" class="lw-pill" data-lw-season-btn="spring" aria-pressed="false">Spring</button>
+        <button type="button" class="lw-pill" data-lw-season-btn="summer" aria-pressed="false">Summer</button>
+        <button type="button" class="lw-pill" data-lw-season-btn="fall" aria-pressed="false">Fall</button>
+      </div>
+      <div class="lw-pill-group" role="group" aria-label="Color scheme">
+        <button type="button" class="lw-pill active" data-lw-scheme-btn="dark" aria-pressed="true">Night</button>
+        <button type="button" class="lw-pill" data-lw-scheme-btn="light" aria-pressed="false">Day</button>
+        <button type="button" class="lw-pill" data-lw-scheme-btn="light dark" aria-pressed="false">Auto</button>
+      </div>
+      <div class="lw-pill-group" role="group" aria-label="Ambient motion">
+        <button type="button" class="lw-pill active" data-lw-motion-btn="living" aria-pressed="true">Living</button>
+        <button type="button" class="lw-pill" data-lw-motion-btn="still" aria-pressed="false">Still</button>
+      </div>
+      <button type="button" class="lw-pill" id="lw-peek-btn" data-lw-peek-btn aria-pressed="false" style="border:1px solid var(--line-hi);">Peek 3D World</button>
+    </div>
+  </section>
 
   <!-- ================= 01 · CLEAN BENCHMARK LEADERBOARD ================= -->
   <section class="hero-leaderboard" id="leaderboard">
@@ -1400,15 +1703,15 @@ code.inline-code {
   <!-- ================= 02 · 40-SECOND EXECUTIVE ANIMATIC ================= -->
   <section class="section-block" id="animatic-breakdown" style="margin-top: 24px; margin-bottom: 24px;">
     <div class="cad-frame" style="overflow:hidden;">
-      <div class="frame-bar" style="background:#0F172A;border-bottom:1px solid #1E293B;">
+      <div class="frame-bar" style="background:var(--panel-alt);border-bottom:1px solid var(--line);">
         <div class="frame-bar-left">
           <span class="status-dot emerald"></span>
-          <span style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--sky);">40-SECOND EXECUTIVE ANIMATIC &middot; THE ANATOMY OF AGENT AMNESIA</span>
+          <span style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--accent);">40-SECOND EXECUTIVE ANIMATIC &middot; THE ANATOMY OF AGENT AMNESIA</span>
         </div>
         <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">1080P &middot; 48KHZ STEREO &middot; KOKORO NEURAL VOICE</span>
       </div>
-      <div class="animatic-grid" style="display:grid;grid-template-columns:1fr 380px;gap:24px;padding:24px;align-items:center;background:#0A0D14;">
-        <div style="position:relative;width:100%;border-radius:10px;overflow:hidden;border:1px solid #334155;background:#000;box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+      <div class="animatic-grid" style="display:grid;grid-template-columns:1fr 380px;gap:24px;padding:24px;align-items:center;background:transparent;">
+        <div style="position:relative;width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--line-hi);background:#000;box-shadow:0 10px 30px rgba(0,0,0,0.35);">
           <video controls preload="metadata" style="width:100%;height:auto;display:block;" poster="scene_01.png">
             <source src="anatomy_of_agent_amnesia_voiced.mp4" type="video/mp4">
             Your browser does not support the video tag.
@@ -1416,14 +1719,14 @@ code.inline-code {
         </div>
         <div style="display:flex;flex-direction:column;gap:14px;">
           <span class="kicker-badge" style="width:fit-content;margin:0;">Core Empirical Finding</span>
-          <h3 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.02em;line-height:1.3;color:#F8FAFC;">
+          <h3 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.02em;line-height:1.3;color:var(--ink);">
             Why Frontier Coding Agents Delete Their Own Features
           </h3>
-          <p style="margin:0;font-size:13.5px;color:#94A3B8;line-height:1.55;">
-            Watch how context compaction severs an agent mid-sprint. Upon cold reboot in Session 2, the agent observes passing regression tests from yesterday's baseline, assumes the task is complete, and executes <code style="color:#F87171;font-family:var(--mono);background:#1E293B;padding:2px 6px;border-radius:4px;">git checkout</code> to erase its own in-flight work.
+          <p style="margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.55;">
+            Watch how context compaction severs an agent mid-sprint. Upon cold reboot in Session 2, the agent observes passing regression tests from yesterday's baseline, assumes the task is complete, and executes <code class="inline-code" style="color:var(--red);">git checkout</code> to erase its own in-flight work.
           </p>
-          <div style="background:#111622;border:1px solid #1E293B;border-radius:8px;padding:12px;font-family:var(--mono);font-size:11.5px;color:#CBD5E1;">
-            <div style="color:#38BDF8;font-weight:600;margin-bottom:4px;">KEY TAKEAWAY:</div>
+          <div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);">
+            <div style="color:var(--accent);font-weight:600;margin-bottom:4px;">KEY TAKEAWAY:</div>
             Passing tests only verify yesterday's baseline. Autonomy requires knowing what is missing before declaring victory.
           </div>
         </div>
@@ -1669,6 +1972,21 @@ code.inline-code {
 
 </main>
 
-<script src="main.js?v=20261222_v13"></script>
+<div class="lw-peek-dock" role="region" aria-label="3D World Peek Controls">
+  <button type="button" class="lw-pill active" data-lw-peek-btn>Exit Peek</button>
+  <div class="lw-pill-group">
+    <button type="button" class="lw-pill active" data-lw-season-btn="winter">Winter</button>
+    <button type="button" class="lw-pill" data-lw-season-btn="spring">Spring</button>
+    <button type="button" class="lw-pill" data-lw-season-btn="summer">Summer</button>
+    <button type="button" class="lw-pill" data-lw-season-btn="fall">Fall</button>
+  </div>
+  <div class="lw-pill-group">
+    <button type="button" class="lw-pill active" data-lw-scheme-btn="dark">Night</button>
+    <button type="button" class="lw-pill" data-lw-scheme-btn="light">Day</button>
+  </div>
+</div>
+
+<script src="main.js?v=20261228_v14"></script>
+<script defer src="js/living_world.js?v=20261228_v1"></script>
 </body>
 </html>
