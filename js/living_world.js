@@ -221,6 +221,22 @@
     }
   });
 
+  document.querySelectorAll('.topbar a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      if (state.peeking) {
+        state.peeking = false;
+        syncUI();
+      }
+    });
+  });
+
+  window.addEventListener("hashchange", () => {
+    if (state.peeking) {
+      state.peeking = false;
+      syncUI();
+    }
+  });
+
   window.addEventListener("storage", (e) => {
     if (e.key === STORAGE_SCHEME && SCHEMES.includes(e.newValue)) {
       state.scheme = e.newValue;
