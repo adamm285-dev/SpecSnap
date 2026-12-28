@@ -170,7 +170,7 @@
     if (welcomeEl) {
       const seasonNames = { winter: "Winter", spring: "Spring", summer: "Summer", fall: "Fall" };
       const label = seasonNames[state.season] || "Winter";
-      welcomeEl.innerHTML = `<strong class="lw-welcome-season">Welcome to ${label} Season</strong> &middot; Fresh quarterly specs, framed by a living mountain observatory. Scroll or Peek to explore.`;
+      welcomeEl.innerHTML = `<strong class="lw-welcome-season">Welcome to the ${label} Season of SpecSnap</strong> &middot; Fresh quarterly specs.`;
     }
 
     scheduleScrollPan();
