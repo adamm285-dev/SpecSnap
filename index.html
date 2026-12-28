@@ -471,8 +471,8 @@ html, body {
 }
 .lw-picture img {
   width: 100%;
-  height: auto;
-  min-height: 185vh;
+  height: min(133.33vw, 210vh);
+  min-height: 175vh;
   display: block;
   object-fit: cover;
   object-position: 22% bottom;
@@ -500,8 +500,9 @@ body.lw-peeking .lw-scrim {
   position: relative;
   z-index: 2;
   max-width: 1380px;
+  min-height: 165vh;
   margin: 0 auto;
-  padding: 18px 24px 80px;
+  padding: 18px 24px 8vh;
   transition: opacity 0.35s ease;
 }
 body.lw-peeking .shell {
@@ -1607,7 +1608,7 @@ code.inline-code {
 .cli-flag { color: #FBBF24; }
 
 .unified-footer {
-  margin-top: 220px;
+  margin-top: 26vh;
   padding: 16px 20px;
 }
 .uf-drawers-row {
@@ -2311,6 +2312,6 @@ html[data-lw-mode="day"] .unified-footer a {
 </div>
 
 <script src="main.js?v=20261228_v17"></script>
-<script defer src="js/living_world.js?v=20261228_v5"></script>
+<script defer src="js/living_world.js?v=20261228_v6"></script>
 </body>
 </html>

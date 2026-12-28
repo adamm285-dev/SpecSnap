@@ -220,8 +220,10 @@
       track.style.transform = "translate3d(0, 0, 0)";
       return;
     }
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    const rawMaxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = rawMaxScroll <= 40
+      ? 1
+      : Math.min(1, Math.max(0, window.scrollY / rawMaxScroll));
     const offset = -progress * maxPan;
     track.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
   }
@@ -234,6 +236,10 @@
 
   window.addEventListener("scroll", scheduleScrollPan, { passive: true });
   window.addEventListener("resize", scheduleScrollPan, { passive: true });
+  window.addEventListener("load", scheduleScrollPan, { passive: true });
+  if (typeof ResizeObserver === "function" && document.body) {
+    new ResizeObserver(scheduleScrollPan).observe(document.body);
+  }
   if (track) {
     const firstImg = track.querySelector(".lw-picture.is-active img");
     if (firstImg) {
