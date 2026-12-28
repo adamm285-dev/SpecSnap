@@ -186,17 +186,17 @@ function renderHeroLeaderboard() {
     const isSel = state.selectedRunId === item.runId || (item.altRunId && state.selectedRunId === item.altRunId);
     const isLeader = rankNum === 1;
     const rankLabel = isFirstInTie ? `#${rankNum} · Fewest Tokens` : `#${rankNum}`;
-    const metaLeft = isLeader
-      ? `<span style="display:inline-flex;align-items:center;gap:6px;"><span>${rankLabel}</span><button type="button" class="trophy-pill-btn" data-open-trophy="1" title="View shareable #1 Leader Trophy Card">${TROPHY_ICON_SVG}<span>Trophy</span></button></span>`
-      : `<span>${rankLabel}</span>`;
+    const badgesHtml = isLeader
+      ? `<span class="podium-card-badges"><button type="button" class="trophy-pill-btn" data-open-trophy="1" title="View shareable #1 Leader Trophy Card">${TROPHY_ICON_SVG}<span>Trophy</span></button><span class="lab-chip lab-${item.lab.id}">${item.lab.name}</span></span>`
+      : `<span class="lab-chip lab-${item.lab.id}">${item.lab.name}</span>`;
     return `
       <div class="podium-card ${isSel ? "selected" : ""} ${isLeader ? "is-leader-trophy" : ""}" data-lb-run="${item.runId}" role="button" tabindex="0">
         <div class="podium-card-top">
           <span class="podium-model-name">${item.m.name}</span>
-          <span class="lab-chip lab-${item.lab.id}">${item.lab.name}</span>
+          ${badgesHtml}
         </div>
         <div class="podium-card-meta">
-          ${metaLeft}
+          <span>${rankLabel}</span>
           <span><strong style="color:var(--ink);">${item.net}/${maxReqs}</strong> (${pct}%) · TES ${item.tes.toFixed(1)}%</span>
         </div>
         <div class="tok-bar-wrap" title="${fmtTokens(item.tokens, item.tokensEst)} context tokens">

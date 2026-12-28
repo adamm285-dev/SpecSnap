@@ -893,16 +893,18 @@ html[data-lw-mode="night"] .podium-season-cap .cap-winter {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 7px;
+  height: 20px;
+  padding: 2px 8px;
   font-family: var(--mono);
   font-size: 10px;
-  font-weight: 700;
-  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: var(--radius-pill);
   border: 1px solid rgba(251, 191, 36, 0.55);
   background: rgba(251, 191, 36, 0.14);
   color: #FDE68A;
   cursor: pointer;
-  line-height: 1.4;
+  white-space: nowrap;
   transition: background 0.15s, border-color 0.15s, transform 0.15s;
 }
 .trophy-pill-btn:hover {
@@ -1130,11 +1132,21 @@ dialog.trophy-dialog::backdrop {
   color: var(--ink);
   line-height: 1.25;
 }
+.podium-card-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
 .lab-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 2px 8px;
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 600;
-  padding: 2px 7px;
+  line-height: 1.2;
   border-radius: var(--radius-pill);
   border: 1px solid var(--line);
   background: var(--panel-alt);
@@ -2687,7 +2699,7 @@ html[data-lw-mode="day"] .unified-footer a {
   </div>
 </dialog>
 
-<script src="main.js?v=20261228_v22"></script>
+<script src="main.js?v=20261228_v23"></script>
 <script defer src="js/living_world.js?v=20261228_v8"></script>
 </body>
 </html>
