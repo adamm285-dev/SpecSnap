@@ -837,9 +837,15 @@ function buildAstrolabeSvg() {
   `;
 }
 
+let trophyTiltCleanup = null;
+
 function renderTrophyModal() {
   const body = document.getElementById("trophy-card-body");
   const statusEl = document.getElementById("trophy-action-status");
+  if (trophyTiltCleanup) {
+    trophyTiltCleanup();
+    trophyTiltCleanup = null;
+  }
   if (!body) return;
   if (statusEl) statusEl.textContent = "";
 
@@ -892,22 +898,50 @@ function renderTrophyModal() {
   const foil = document.getElementById("trophy-card-foil");
   const sheen = document.getElementById("trophy-foil-sheen");
   if (foil && document.documentElement.dataset.lwMotion !== "still") {
-    foil.addEventListener("pointermove", (e) => {
-      const r = foil.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      const rx = (0.5 - py) * 7;
-      const ry = (px - 0.5) * 9;
-      foil.style.transform = `perspective(760px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    let curRx = 0;
+    let curRy = 0;
+    let targetRx = 0;
+    let targetRy = 0;
+    let rafId = 0;
+
+    const stepTilt = () => {
+      rafId = 0;
+      curRx += (targetRx - curRx) * 0.16;
+      curRy += (targetRy - curRy) * 0.16;
+      foil.style.transform = `rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg) translateZ(0)`;
+      if (Math.abs(targetRx - curRx) > 0.02 || Math.abs(targetRy - curRy) > 0.02) {
+        rafId = requestAnimationFrame(stepTilt);
+      }
+    };
+
+    const onMove = (e) => {
+      const r = body.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      targetRx = (0.5 - py) * 6;
+      targetRy = (px - 0.5) * 8;
+      if (!rafId) rafId = requestAnimationFrame(stepTilt);
       if (sheen) {
         sheen.style.opacity = "1";
         sheen.style.background = `radial-gradient(circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(254, 243, 199, 0.14) 0%, transparent 55%)`;
       }
-    });
-    foil.addEventListener("pointerleave", () => {
-      foil.style.transform = "";
+    };
+
+    const onLeave = () => {
+      targetRx = 0;
+      targetRy = 0;
+      if (!rafId) rafId = requestAnimationFrame(stepTilt);
       if (sheen) sheen.style.opacity = "0";
-    });
+    };
+
+    body.addEventListener("pointermove", onMove, { passive: true });
+    body.addEventListener("pointerleave", onLeave, { passive: true });
+    trophyTiltCleanup = () => {
+      body.removeEventListener("pointermove", onMove);
+      body.removeEventListener("pointerleave", onLeave);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }
 }
 
@@ -1133,6 +1167,13 @@ function downloadTrophyPng() {
 
   const xBtn = document.getElementById("trophy-x-btn");
   if (xBtn) xBtn.addEventListener("click", () => dialog.close());
+
+  dialog.addEventListener("close", () => {
+    if (trophyTiltCleanup) {
+      trophyTiltCleanup();
+      trophyTiltCleanup = null;
+    }
+  });
 
   const dlBtn = document.getElementById("trophy-download-png");
   if (dlBtn) dlBtn.addEventListener("click", downloadTrophyPng);

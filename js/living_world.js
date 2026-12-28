@@ -311,8 +311,9 @@
     let h = 0;
 
     function resizeCanvas() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
+      const scale = Math.min(1, 1600 / Math.max(window.innerWidth, 1));
+      w = canvas.width = Math.max(1, Math.round(window.innerWidth * scale));
+      h = canvas.height = Math.max(1, Math.round(window.innerHeight * scale));
     }
     window.addEventListener("resize", resizeCanvas, { passive: true });
     resizeCanvas();
@@ -339,10 +340,11 @@
     let nextMeteorAt = 10000 + Math.random() * 8000;
     let meteor = null;
 
+    const trophyModal = document.getElementById("trophy-modal");
     function tick(t) {
       if (!ctx) return;
-      if (state.motion === "still" || document.hidden) {
-        ctx.clearRect(0, 0, w, h);
+      if (state.motion === "still" || document.hidden || (trophyModal && trophyModal.open)) {
+        if (state.motion === "still") ctx.clearRect(0, 0, w, h);
         requestAnimationFrame(tick);
         return;
       }
