@@ -7,4 +7,4 @@
   Cache-Control: public, max-age=3600
 
 /assets/seasons/*
-  Cache-Control: public, max-age=2592000, immutable
+  Cache-Control: public, max-age=86400

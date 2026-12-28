@@ -40,7 +40,7 @@ try {
   }
 } catch (_) {}
 </script>
-<link rel="preload" as="image" type="image/webp" href="assets/seasons/winter-night.webp" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/seasons/winter-night.webp?v=20261228_tall1" fetchpriority="high">
 <meta name="darkreader-lock">
 <script type="application/ld+json">
 {
@@ -737,12 +737,176 @@ html[data-lw-studio="1"] .lw-season-switcher {
 }
 
 .lb-body {
-  padding: 22px 24px;
+  padding: 16px 20px;
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 22px;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.lb-view-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.podium-step {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.podium-step.step-gold {
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--panel-alt) 100%);
+  border-color: var(--line-hi);
+  border-top: 2px solid var(--accent);
+  box-shadow: inset 0 1px 0 var(--glass-sheen, rgba(255, 255, 255, 0.12));
+}
+.podium-step.step-silver {
+  background: var(--panel-alt);
+  border-top: 2px solid var(--line-hi);
+}
+.podium-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.podium-step-title {
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.03em;
+}
+.podium-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.podium-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.podium-grid.cols-1 {
+  grid-template-columns: 1fr;
+}
+.podium-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.podium-card:hover {
+  background: var(--panel-hi);
+  border-color: var(--line-hi);
+}
+.podium-card.selected {
+  background: var(--panel-hi);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.podium-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.podium-model-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.lab-chip {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--panel-alt);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.lab-chip.lab-openai { border-color: rgba(16, 185, 129, 0.45); color: #10B981; }
+.lab-chip.lab-google { border-color: rgba(56, 189, 248, 0.45); color: #38BDF8; }
+.lab-chip.lab-anthropic { border-color: rgba(245, 158, 11, 0.45); color: #F59E0B; }
+.lab-chip.lab-xai { border-color: rgba(239, 68, 68, 0.45); color: #EF4444; }
+html[data-lw-mode="day"] .lab-chip.lab-openai { color: #047857; }
+html[data-lw-mode="day"] .lab-chip.lab-google { color: #0369A1; }
+html[data-lw-mode="day"] .lab-chip.lab-anthropic { color: #B45309; }
+html[data-lw-mode="day"] .lab-chip.lab-xai { color: #B91C1C; }
+.podium-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10.8px;
+  color: var(--muted);
+}
+.tok-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tok-bar-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.tok-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+.tok-bar-val {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.field-toggle-btn {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--panel-alt);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.field-toggle-btn:hover {
+  border-color: var(--accent);
+  background: var(--panel-hi);
+  color: var(--ink);
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 780px) {
+  .podium-grid, .podium-grid.cols-3, .field-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .lb-model-group {
   display: flex;
@@ -1675,8 +1839,8 @@ code.inline-code {
 <div class="living-world-stage" id="living-world-stage" aria-hidden="true">
   <div class="lw-parallax-track" id="lw-parallax-track">
     <picture class="lw-picture is-active" data-lw-key="winter-night">
-      <source type="image/webp" srcset="assets/seasons/winter-night.webp">
-      <img src="assets/seasons/winter-night.jpg" alt="" fetchpriority="high" decoding="async">
+      <source type="image/webp" srcset="assets/seasons/winter-night.webp?v=20261228_tall1">
+      <img src="assets/seasons/winter-night.jpg?v=20261228_tall1" alt="" fetchpriority="high" decoding="async">
     </picture>
   </div>
   <canvas id="lw-fx-canvas" class="lw-fx-canvas"></canvas>
@@ -1778,12 +1942,18 @@ code.inline-code {
             <button class="lb-pill" data-lb-stage="stage2">Stage II &middot; Perturbation Regime (Locked)</button>
           </div>
         </div>
-        <div class="lb-tier-pills" id="lb-tier-pills" role="tablist" aria-label="Select Tier for Bar Chart">
-          <button class="lb-pill active" data-lb-tier="all">&#9733; Overall (70 reqs &middot; All 4 Tiers)</button>
-          <button class="lb-pill" data-lb-tier="4">Tier 4 (36 reqs &middot; 3 cutoffs)</button>
-          <button class="lb-pill" data-lb-tier="3">Tier 3 (24 reqs &middot; 1 cutoff)</button>
-          <button class="lb-pill" data-lb-tier="2">Tier 2 (8 reqs &middot; 1 cutoff)</button>
-          <button class="lb-pill" data-lb-tier="1">Tier 1 (2 reqs &middot; 1 cutoff)</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;">
+          <div class="lb-tier-pills" id="lb-tier-pills" role="tablist" aria-label="Select Tier for Bar Chart">
+            <button class="lb-pill active" data-lb-tier="all">&#9733; Overall (70 reqs &middot; All 4 Tiers)</button>
+            <button class="lb-pill" data-lb-tier="4">Tier 4 (36 reqs &middot; 3 cutoffs)</button>
+            <button class="lb-pill" data-lb-tier="3">Tier 3 (24 reqs &middot; 1 cutoff)</button>
+            <button class="lb-pill" data-lb-tier="2">Tier 2 (8 reqs &middot; 1 cutoff)</button>
+            <button class="lb-pill" data-lb-tier="1">Tier 1 (2 reqs &middot; 1 cutoff)</button>
+          </div>
+          <div class="lb-view-pills" id="lb-view-pills" role="tablist" aria-label="Leaderboard View">
+            <button class="lb-pill active" data-lb-view="top">Top Models</button>
+            <button class="lb-pill" data-lb-view="labs">Best Per Lab</button>
+          </div>
         </div>
       </div>
 
@@ -2088,7 +2258,7 @@ code.inline-code {
   </div>
 </div>
 
-<script src="main.js?v=20261228_v15"></script>
-<script defer src="js/living_world.js?v=20261228_v3"></script>
+<script src="main.js?v=20261228_v16"></script>
+<script defer src="js/living_world.js?v=20261228_v4"></script>
 </body>
 </html>

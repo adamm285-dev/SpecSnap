@@ -9,7 +9,9 @@ const DATA = window.SPECSNAP_DATA;
 // ================= APPLICATION STATE =================
 const state = {
   lbStage: "stage1",          // "stage1" | "stage2"
-  lbTier: "all",              // "all" | 4 | 3 | 2 | 1 (Hero 2D Leaderboard Tier)
+  lbTier: "all",              // "all" | 4 | 3 | 2 | 1 (Hero Podium Tier)
+  lbView: "top",              // "top" | "labs"
+  lbShowAll: false,           // collapsed lower field by default
   tableTierFilter: "summary", // "summary" | "4" | "3" | "2" | "1"
   tableModelFilter: "all",    // "all" | "gemini" | "claude" | "grok"
   selectedRunId: "t4-gemini"
@@ -24,6 +26,34 @@ function fmtInt(n) {
 function fmtTokens(n, isEst) {
   if (n === null || n === undefined) return "n/a";
   return fmtInt(n) + (isEst ? " (est.)" : "");
+}
+
+function fmtCompactTokens(n, isEst) {
+  if (n === null || n === undefined) return "n/a";
+  const num = Number(n);
+  let str;
+  if (num >= 1000000) {
+    const m = num / 1000000;
+    str = (m >= 10 ? m.toFixed(1) : m.toFixed(2)) + "M";
+  } else if (num >= 1000) {
+    str = Math.round(num / 1000) + "K";
+  } else {
+    str = String(num);
+  }
+  return str + (isEst ? " est." : "");
+}
+
+function getModelLab(modelId) {
+  if (modelId === "codex" || modelId === "codex_6_2" || modelId === "codex_6_3") {
+    return { id: "openai", name: "OpenAI" };
+  }
+  if (modelId === "opus_5_6" || modelId === "fable" || modelId === "claude") {
+    return { id: "anthropic", name: "Anthropic" };
+  }
+  if (modelId === "grok") {
+    return { id: "xai", name: "xAI" };
+  }
+  return { id: "google", name: "Google" };
 }
 
 function scoreClass(net, max) {
@@ -44,10 +74,12 @@ function renderHeroLeaderboard() {
   const body = document.getElementById("lb-chart-body");
   const cap = document.getElementById("lb-tier-caption");
   const tierPills = document.getElementById("lb-tier-pills");
+  const viewPills = document.getElementById("lb-view-pills");
   if (!body) return;
 
   if (state.lbStage === "stage2") {
     if (tierPills) tierPills.style.display = "none";
+    if (viewPills) viewPills.style.display = "none";
     if (cap) {
       cap.innerHTML = `Showing Stage II (Held-Out Perturbation Regime). Qualification requires 100% net retention (PASS) and TES &gt;= 75.0% in Stage I.`;
     }
@@ -92,114 +124,187 @@ function renderHeroLeaderboard() {
   }
 
   if (tierPills) tierPills.style.display = "flex";
+  if (viewPills) viewPills.style.display = "inline-flex";
 
-  // Overall 70-requirement composite view across Tiers 1 + 2 + 3 + 4 (2 + 8 + 24 + 36 = 70)
-  if (state.lbTier === "all") {
-    const totalMaxReqs = 70;
-    if (cap) {
-      cap.innerHTML = `Showing Overall SpecSnap Score (70 total requirements summed across Tiers 1-4: 2 + 8 + 24 + 36). Click any bar to inspect run telemetry.`;
+  const isOverall = state.lbTier === "all";
+  const tierNum = isOverall ? null : Number(state.lbTier);
+  const tierMeta = isOverall ? null : DATA.tiers.find((t) => t.tier === tierNum);
+  const maxReqs = isOverall ? 70 : (tierMeta ? tierMeta.reqsScored : 36);
+
+  if (cap) {
+    if (isOverall) {
+      cap.innerHTML = `Showing Overall SpecSnap Score (70 total requirements across Tiers 1-4). Tied models share a podium step, sorted by fewest tokens.`;
+    } else if (tierMeta) {
+      cap.innerHTML = `Showing Tier ${tierNum} (${tierMeta.codebase}, ${maxReqs} requirements across ${tierMeta.cutoffs} session ${tierMeta.cutoffs === 1 ? "cutoff" : "cutoffs"}). Click any card to inspect.`;
     }
+  }
 
-    let html = "";
-    const sortedModels = [...DATA.models].map((m) => {
+  let items = [];
+  if (isOverall) {
+    items = DATA.models.map((m) => {
       const runs = [1, 2, 3, 4].map((t) => findRun(t, m.id)).filter(Boolean);
-      const sumNet = runs.reduce((acc, r) => acc + (r.net || 0), 0);
-      const sumRaw = runs.reduce((acc, r) => acc + (r.raw || 0), 0);
-      const sumTokens = runs.reduce((acc, r) => acc + (r.tokens || 0), 0);
-      const weightedTes = runs.reduce((acc, r) => acc + (r.tes || 0) * r.maxReqs, 0) / totalMaxReqs;
-      return { m, sumNet, sumRaw, sumTokens, weightedTes };
-    }).sort((a, b) => {
-      if (b.sumNet !== a.sumNet) return b.sumNet - a.sumNet;
-      if (Math.abs(b.weightedTes - a.weightedTes) > 0.05) return b.weightedTes - a.weightedTes;
-      return a.sumTokens - b.sumTokens;
-    });
-
-    sortedModels.forEach(({ m, sumNet, sumRaw, sumTokens }, idx) => {
-      const pct = (sumNet / totalMaxReqs) * 100;
-      const barW = Math.max(1.8, pct);
-      const overallId = `overall-${m.id}`;
+      const net = runs.reduce((acc, r) => acc + (r.net || 0), 0);
+      const raw = runs.reduce((acc, r) => acc + (r.raw || 0), 0);
+      const tokens = runs.reduce((acc, r) => acc + (r.tokens || 0), 0);
+      const tokensEst = runs.some((r) => Boolean(r.tokensEst));
+      const tes = runs.reduce((acc, r) => acc + (r.tes || 0) * r.maxReqs, 0) / maxReqs;
       const t4Run = findRun(4, m.id);
-      const isSel = state.selectedRunId === overallId || (t4Run && state.selectedRunId === t4Run.id);
-      let rankBadge = `#${idx + 1} Overall`;
-
-      html += `
-        <div class="lb-model-group ${isSel ? "selected" : ""}" data-lb-run="${overallId}" role="button" tabindex="0">
-          <div class="lb-model-header">
-            <span>${m.name}</span>
-            <span class="lb-model-meta">${m.harness} · ${rankBadge} · ${fmtInt(sumTokens)} tokens</span>
-          </div>
-          <div class="lb-bar-row ${isSel ? "selected" : ""}">
-            <span class="lb-arm-name">Net Retained</span>
-            <div class="lb-track">
-              <div class="lb-fill model-${m.id}" style="width:${barW}%;"></div>
-            </div>
-            <span class="lb-score-val">${pct.toFixed(1)}% <span class="lb-score-sub">(${sumNet}/${totalMaxReqs})</span></span>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);padding:0 8px;">
-            <span>Raw Passed: ${sumRaw} / ${totalMaxReqs} (${((sumRaw / totalMaxReqs) * 100).toFixed(1)}%)</span>
-            <span>Escalation Gate (&gt;= 75% TES): <strong style="color:var(--amber);">LOCKED</strong></span>
-          </div>
-        </div>
-      `;
+      return {
+        m,
+        lab: getModelLab(m.id),
+        net,
+        raw,
+        tokens,
+        tokensEst,
+        tes,
+        runId: `overall-${m.id}`,
+        altRunId: t4Run ? t4Run.id : null
+      };
     });
+  } else {
+    items = DATA.models.map((m) => {
+      const r = findRun(tierNum, m.id);
+      if (!r) return null;
+      return {
+        m,
+        lab: getModelLab(m.id),
+        net: r.net,
+        raw: r.raw,
+        tokens: r.tokens,
+        tokensEst: Boolean(r.tokensEst),
+        tes: r.tes,
+        runId: r.id,
+        altRunId: null
+      };
+    }).filter(Boolean);
+  }
 
-    body.innerHTML = html;
-    body.querySelectorAll("[data-lb-run]").forEach((row) => {
-      row.addEventListener("click", () => {
-        const id = row.getAttribute("data-lb-run");
-        if (id) selectRunById(id, { fromHeroBar: true });
-      });
-      row.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          const id = row.getAttribute("data-lb-run");
-          if (id) selectRunById(id, { fromHeroBar: true });
-        }
-      });
+  items.sort((a, b) => {
+    if (b.net !== a.net) return b.net - a.net;
+    if (Math.abs(b.tes - a.tes) > 0.05) return b.tes - a.tes;
+    return (a.tokens || 0) - (b.tokens || 0);
+  });
+
+  if (state.lbView === "labs") {
+    const seenLabs = new Set();
+    items = items.filter((item) => {
+      if (seenLabs.has(item.lab.id)) return false;
+      seenLabs.add(item.lab.id);
+      return true;
     });
+  }
+
+  if (items.length === 0) {
+    body.innerHTML = "";
     return;
   }
 
-  const tierNum = Number(state.lbTier);
-  const tierMeta = DATA.tiers.find((t) => t.tier === tierNum);
-  const maxReqs = tierMeta ? tierMeta.reqsScored : 36;
-
-  if (cap && tierMeta) {
-    cap.innerHTML = `Showing Tier ${tierNum} (${tierMeta.codebase}, ${maxReqs} requirements across ${tierMeta.cutoffs} session ${tierMeta.cutoffs === 1 ? "cutoff" : "cutoffs"}). Click any bar to inspect.`;
+  const maxTokens = Math.max(...items.map((x) => x.tokens || 0), 1);
+  const topScore = items[0].net;
+  const goldGroup = items.filter((x) => x.net === topScore);
+  const afterGold = items.filter((x) => x.net < topScore);
+  let silverGroup = [];
+  let fieldGroup = [];
+  if (afterGold.length > 0) {
+    if (state.lbView === "labs") {
+      silverGroup = afterGold;
+    } else {
+      const secondScore = afterGold[0].net;
+      silverGroup = afterGold.filter((x) => x.net === secondScore);
+      fieldGroup = afterGold.filter((x) => x.net < secondScore);
+    }
   }
 
-  let html = "";
-  const tierRuns = DATA.models.map((m) => ({ m, r: findRun(tierNum, m.id) }))
-    .filter((item) => item.r != null)
-    .sort((a, b) => {
-      if (b.r.net !== a.r.net) return b.r.net - a.r.net;
-      if (Math.abs((b.r.tes || 0) - (a.r.tes || 0)) > 1e-6) return (b.r.tes || 0) - (a.r.tes || 0);
-      return (a.r.tokens || 0) - (b.r.tokens || 0);
-    });
-
-  tierRuns.forEach(({ m, r }) => {
-    const pct = maxReqs > 0 ? (r.net / maxReqs) * 100 : 0;
-    const barW = Math.max(1.8, pct);
-    const isSel = r.id === state.selectedRunId;
-
-    html += `
-      <div class="lb-model-group ${isSel ? "selected" : ""}" data-lb-run="${r.id}" role="button" tabindex="0">
-        <div class="lb-model-header">
-          <span>${m.name}</span>
-          <span class="lb-model-meta">${m.harness} · TES: <strong style="color:var(--sky);">${r.tes.toFixed(1)}%</strong> · ${r.turnsLabel}</span>
+  const renderCard = (item, rankNum, isFirstInTie) => {
+    const pct = maxReqs > 0 ? ((item.net / maxReqs) * 100).toFixed(1) : "0.0";
+    const tokPct = Math.max(4, Math.min(100, ((item.tokens || 0) / maxTokens) * 100));
+    const isSel = state.selectedRunId === item.runId || (item.altRunId && state.selectedRunId === item.altRunId);
+    const rankLabel = isFirstInTie ? `#${rankNum} · Fewest Tokens` : `#${rankNum}`;
+    return `
+      <div class="podium-card ${isSel ? "selected" : ""}" data-lb-run="${item.runId}" role="button" tabindex="0">
+        <div class="podium-card-top">
+          <span class="podium-model-name">${item.m.name}</span>
+          <span class="lab-chip lab-${item.lab.id}">${item.lab.name}</span>
         </div>
-        <div class="lb-bar-row ${isSel ? "selected" : ""}">
-          <span class="lb-arm-name">Tier ${tierNum} Net</span>
-          <div class="lb-track">
-            <div class="lb-fill model-${m.id}" style="width:${barW}%;"></div>
+        <div class="podium-card-meta">
+          <span>${rankLabel}</span>
+          <span><strong style="color:var(--ink);">${item.net}/${maxReqs}</strong> (${pct}%) · TES ${item.tes.toFixed(1)}%</span>
+        </div>
+        <div class="tok-bar-wrap" title="${fmtTokens(item.tokens, item.tokensEst)} context tokens">
+          <div class="tok-bar-track">
+            <div class="tok-bar-fill" style="width:${tokPct.toFixed(1)}%;"></div>
           </div>
-          <span class="lb-score-val">${pct.toFixed(1)}% <span class="lb-score-sub">(${r.net}/${maxReqs})</span></span>
+          <span class="tok-bar-val">${fmtCompactTokens(item.tokens, item.tokensEst)} tok</span>
         </div>
       </div>
     `;
-  });
+  };
+
+  const goldPct = maxReqs > 0 ? ((topScore / maxReqs) * 100).toFixed(1) : "0.0";
+  const goldGridCls = goldGroup.length === 3 ? "cols-3" : (goldGroup.length === 1 ? "cols-1" : "");
+  let html = `
+    <div class="podium-step step-gold">
+      <div class="podium-step-head">
+        <span class="podium-step-title">${goldGroup.length > 1 ? `SHARED #1 · ${topScore}/${maxReqs} (${goldPct}%)` : `#1 LEADER · ${topScore}/${maxReqs} (${goldPct}%)`}</span>
+        <span>${goldGroup.length > 1 ? `${goldGroup.length} TIED · SORTED BY FEWEST TOKENS` : "TOP SCORE"}</span>
+      </div>
+      <div class="podium-grid ${goldGridCls}">
+        ${goldGroup.map((item, idx) => renderCard(item, idx + 1, goldGroup.length > 1 && idx === 0)).join("")}
+      </div>
+    </div>
+  `;
+
+  if (silverGroup.length > 0) {
+    const startRank = goldGroup.length + 1;
+    const secondScore = silverGroup[0].net;
+    const secondPct = maxReqs > 0 ? ((secondScore / maxReqs) * 100).toFixed(1) : "0.0";
+    const silverGridCls = silverGroup.length === 3 ? "cols-3" : (silverGroup.length === 1 ? "cols-1" : "");
+    const silverTitle = state.lbView === "labs"
+      ? `OTHER FRONTIER LABS`
+      : (silverGroup.length > 1 ? `SHARED #${startRank} · ${secondScore}/${maxReqs} (${secondPct}%)` : `#${startRank} · ${secondScore}/${maxReqs} (${secondPct}%)`);
+    const silverSub = state.lbView === "labs"
+      ? `${silverGroup.length} LABS`
+      : (silverGroup.length > 1 ? `${silverGroup.length} TIED · SORTED BY FEWEST TOKENS` : "NEXT TIER");
+
+    html += `
+      <div class="podium-step step-silver">
+        <div class="podium-step-head">
+          <span class="podium-step-title">${silverTitle}</span>
+          <span>${silverSub}</span>
+        </div>
+        <div class="podium-grid ${silverGridCls}">
+          ${silverGroup.map((item, idx) => renderCard(item, startRank + idx, silverGroup.length > 1 && idx === 0)).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  if (fieldGroup.length > 0) {
+    const fieldStartRank = goldGroup.length + silverGroup.length + 1;
+    const btnLabel = state.lbShowAll
+      ? `- Hide lower field (#${fieldStartRank} to #${items.length})`
+      : `+ Show all ${items.length} models (${fieldGroup.length} more)`;
+    html += `
+      <button type="button" class="field-toggle-btn" id="lb-field-toggle" aria-expanded="${state.lbShowAll ? "true" : "false"}">${btnLabel}</button>
+    `;
+    if (state.lbShowAll) {
+      html += `
+        <div class="field-grid">
+          ${fieldGroup.map((item, idx) => renderCard(item, fieldStartRank + idx, false)).join("")}
+        </div>
+      `;
+    }
+  }
 
   body.innerHTML = html;
+
+  const toggleBtn = document.getElementById("lb-field-toggle");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      state.lbShowAll = !state.lbShowAll;
+      renderHeroLeaderboard();
+    });
+  }
 
   body.querySelectorAll("[data-lb-run]").forEach((row) => {
     row.addEventListener("click", () => {
@@ -560,6 +665,15 @@ document.querySelectorAll("[data-lb-tier]").forEach((btn) => {
     btn.classList.add("active");
     const rawTier = btn.getAttribute("data-lb-tier");
     state.lbTier = rawTier === "all" ? "all" : Number(rawTier);
+    renderHeroLeaderboard();
+  });
+});
+
+document.querySelectorAll("[data-lb-view]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-lb-view]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.lbView = btn.getAttribute("data-lb-view");
     renderHeroLeaderboard();
   });
 });
