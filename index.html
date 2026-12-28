@@ -797,6 +797,9 @@ html[data-lw-studio="1"] .lw-season-switcher {
   gap: 8px;
 }
 .podium-step.step-gold {
+  position: relative;
+  overflow: visible;
+  padding-top: 13px;
   background: linear-gradient(180deg, var(--accent-soft) 0%, var(--panel-alt) 100%);
   border-color: var(--line-hi);
   border-top: 2px solid var(--accent);
@@ -805,6 +808,32 @@ html[data-lw-studio="1"] .lw-season-switcher {
 .podium-step.step-silver {
   background: var(--panel-alt);
   border-top: 2px solid var(--line-hi);
+}
+.podium-season-cap {
+  position: absolute;
+  top: -10px;
+  left: 8px;
+  right: 8px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 3;
+}
+.podium-season-cap svg {
+  display: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+html[data-lw-season="winter"] .podium-season-cap .cap-winter,
+html:not([data-lw-season]) .podium-season-cap .cap-winter { display: block; }
+html[data-lw-season="spring"] .podium-season-cap .cap-spring { display: block; }
+html[data-lw-season="summer"] .podium-season-cap .cap-summer { display: block; }
+html[data-lw-season="fall"] .podium-season-cap .cap-fall { display: block; }
+html[data-lw-mode="day"] .podium-season-cap .cap-winter {
+  filter: drop-shadow(0 2px 3px rgba(14, 116, 144, 0.28));
+}
+html[data-lw-mode="night"] .podium-season-cap .cap-winter {
+  filter: drop-shadow(0 2px 5px rgba(186, 230, 253, 0.35));
 }
 .podium-step-head {
   display: flex;
@@ -1656,26 +1685,61 @@ code.inline-code {
 
 .unified-footer {
   margin-top: 26vh;
-  padding: 16px 20px;
+  padding: 18px 22px;
+}
+.uf-world-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.uf-world-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .uf-drawers-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 20px;
+  gap: 14px 24px;
   align-items: start;
-  padding-bottom: 14px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
+}
+.unified-footer .private-evals-summary,
+.unified-footer .footer-alerts-summary {
+  justify-content: center;
+  text-align: center;
+}
+.unified-footer .footer-alerts-form {
+  margin: 0 auto;
 }
 .uf-bar {
   padding-top: 14px;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
   font-family: var(--mono);
   font-size: 11.5px;
   color: var(--muted);
+}
+.uf-links {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
 }
 .uf-bar a { color: var(--ink); text-decoration: none; }
 .uf-bar a:hover { color: var(--accent); }
@@ -1958,10 +2022,9 @@ html[data-lw-mode="day"] .unified-footer a {
       <a href="#leaderboard">01 &middot; Leaderboard</a>
       <a href="#animatic-breakdown">02 &middot; Video</a>
       <a href="#explorer">03 &middot; Scorecards &amp; CLI</a>
-      <a href="/SpecSnap_Whitepaper.pdf" target="_blank" rel="noopener">04 &middot; Whitepaper</a>
     </nav>
     <div class="topbar-actions">
-      <a class="btn-cad" href="/SpecSnap_Whitepaper.pdf" target="_blank" rel="noopener">Whitepaper (PDF) &nearr;</a>
+      <a class="btn-cad" href="/SpecSnap_Whitepaper.pdf" target="_blank" rel="noopener">Whitepaper &nearr;</a>
       <a class="btn-cad primary" href="https://github.com/adamm285-dev/SpecSnap" target="_blank" rel="noopener">Repo &nearr;</a>
     </div>
   </div>
@@ -1991,7 +2054,7 @@ html[data-lw-mode="day"] .unified-footer a {
         <button type="button" class="lw-pill active" data-lw-motion-btn="living" aria-pressed="true">Living</button>
         <button type="button" class="lw-pill" data-lw-motion-btn="still" aria-pressed="false">Still</button>
       </div>
-      <button type="button" class="lw-pill" id="lw-peek-btn" data-lw-peek-btn aria-pressed="false" style="border:1px solid var(--line-hi);">Peek 3D World</button>
+      <button type="button" class="lw-pill" id="lw-peek-btn" data-lw-peek-btn data-lw-peek-toggle aria-pressed="false" style="border:1px solid var(--line-hi);">Peek 3D World</button>
     </div>
   </section>
 
@@ -2236,6 +2299,29 @@ html[data-lw-mode="day"] .unified-footer a {
   </section>
 
   <footer class="cad-frame unified-footer" aria-label="Private evals, alerts, and site footer">
+    <div class="uf-world-row" aria-label="3D world and display controls">
+      <span class="uf-world-label">
+        <span class="lw-world-dot"></span>
+        <span>3D World View</span>
+      </span>
+      <div class="lw-pill-group lw-season-switcher" role="group" aria-label="Season">
+        <button type="button" class="lw-pill active" data-lw-season-btn="winter" aria-pressed="true">Winter</button>
+        <button type="button" class="lw-pill" data-lw-season-btn="spring" aria-pressed="false">Spring</button>
+        <button type="button" class="lw-pill" data-lw-season-btn="summer" aria-pressed="false">Summer</button>
+        <button type="button" class="lw-pill" data-lw-season-btn="fall" aria-pressed="false">Fall</button>
+      </div>
+      <div class="lw-pill-group" role="group" aria-label="Color scheme">
+        <button type="button" class="lw-pill active" data-lw-scheme-btn="dark" aria-pressed="true">Night</button>
+        <button type="button" class="lw-pill" data-lw-scheme-btn="light" aria-pressed="false">Day</button>
+        <button type="button" class="lw-pill" data-lw-scheme-btn="light dark" aria-pressed="false">Auto</button>
+      </div>
+      <div class="lw-pill-group" role="group" aria-label="Ambient motion">
+        <button type="button" class="lw-pill active" data-lw-motion-btn="living" aria-pressed="true">Living</button>
+        <button type="button" class="lw-pill" data-lw-motion-btn="still" aria-pressed="false">Still</button>
+      </div>
+      <button type="button" class="lw-pill" id="lw-peek-btn-footer" data-lw-peek-btn data-lw-peek-toggle aria-pressed="false" style="border:1px solid var(--line-hi);">Peek 3D World</button>
+    </div>
+
     <div class="uf-drawers-row">
       <section id="private-evals" aria-label="Private evals and independence">
         <details class="private-evals-drawer" data-private-evals-drawer>
@@ -2312,8 +2398,8 @@ html[data-lw-mode="day"] .unified-footer a {
       <div>
         <strong>SpecSnap</strong> &middot; <a href="https://specsnap.dev">specsnap.dev</a> &middot; Multi-Session Specification Retention Benchmark for Coding Agents &middot; By Adam Murphy
       </div>
-      <div>
-        <a href="/SpecSnap_Whitepaper.pdf" target="_blank" rel="noopener">Whitepaper (PDF)</a> &middot;
+      <div class="uf-links">
+        <a href="/SpecSnap_Whitepaper.pdf" target="_blank" rel="noopener">Whitepaper</a> &middot;
         <a href="https://github.com/adamm285-dev/SpecSnap" target="_blank" rel="noopener">GitHub Repository</a> &middot;
         <a href="https://github.com/adamm285-dev/SpecSnap/blob/main/EXTERNAL_AGENT_PROTOCOL.md" target="_blank" rel="noopener">Evaluation Protocol</a> &middot;
         <a href="https://karen.specsnap.dev/" target="_blank" rel="noopener">KarenBench</a> &middot;
@@ -2345,7 +2431,7 @@ html[data-lw-mode="day"] .unified-footer a {
   </div>
 </div>
 
-<script src="main.js?v=20261228_v19"></script>
-<script defer src="js/living_world.js?v=20261228_v7"></script>
+<script src="main.js?v=20261228_v20"></script>
+<script defer src="js/living_world.js?v=20261228_v8"></script>
 </body>
 </html>

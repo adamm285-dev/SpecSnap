@@ -201,8 +201,52 @@ function renderHeroLeaderboard() {
   const goldSub = goldGroup.length > goldVisible.length
     ? `${goldGroup.length} TIED · TOP ${goldVisible.length} BY TOKENS`
     : (goldGroup.length > 1 ? `${goldGroup.length} TIED · SORTED BY FEWEST TOKENS` : "TOP SCORE");
+  const renderPodiumSeasonCap = () => `
+    <div class="podium-season-cap" aria-hidden="true">
+      <svg class="cap-winter" viewBox="0 0 800 26" preserveAspectRatio="none">
+        <path d="M0,12 C55,2 105,15 170,8 C240,1 300,13 380,6 C460,0 520,14 600,7 C675,1 740,12 800,8 L800,15 C740,18 675,12 600,16 C520,21 460,11 380,15 C300,20 240,12 170,16 C105,21 55,12 0,16 Z" fill="#D8EEFF" opacity="0.88"/>
+        <path d="M0,10 C55,0 105,13 170,6 C240,-1 300,11 380,4 C460,-2 520,12 600,5 C675,-1 740,10 800,6 L800,12 C740,15 675,8 600,13 C520,18 460,8 380,12 C300,17 240,8 170,13 C105,18 55,9 0,13 Z" fill="#F8FCFF"/>
+        <polygon points="92,14 98,14 95,25" fill="#BAE6FD" opacity="0.82"/>
+        <polygon points="248,11 255,11 251,23" fill="#E0F2FE" opacity="0.85"/>
+        <polygon points="462,10 468,10 465,24" fill="#BAE6FD" opacity="0.80"/>
+        <polygon points="658,12 664,12 661,22" fill="#E0F2FE" opacity="0.82"/>
+      </svg>
+      <svg class="cap-spring" viewBox="0 0 800 26" preserveAspectRatio="xMidYMin meet">
+        <path d="M12,11 Q140,4 280,11 T560,10 T788,11" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+        <ellipse cx="90" cy="8" rx="8" ry="3.5" transform="rotate(-18 90 8)" fill="#10B981"/>
+        <ellipse cx="235" cy="11" rx="7" ry="3" transform="rotate(15 235 11)" fill="#34D399"/>
+        <ellipse cx="430" cy="8" rx="8" ry="3.5" transform="rotate(-14 430 8)" fill="#10B981"/>
+        <ellipse cx="620" cy="10" rx="7" ry="3" transform="rotate(20 620 10)" fill="#34D399"/>
+        <circle cx="155" cy="7" r="4" fill="#F9A8D4"/><circle cx="155" cy="7" r="1.5" fill="#FDE68A"/>
+        <circle cx="345" cy="9" r="3.8" fill="#C4B5FD"/><circle cx="345" cy="9" r="1.4" fill="#FDE68A"/>
+        <circle cx="525" cy="7" r="4" fill="#FDE68A"/><circle cx="525" cy="7" r="1.5" fill="#FB7185"/>
+        <circle cx="705" cy="9" r="3.8" fill="#F9A8D4"/><circle cx="705" cy="9" r="1.4" fill="#FDE68A"/>
+      </svg>
+      <svg class="cap-summer" viewBox="0 0 800 26" preserveAspectRatio="xMidYMin meet">
+        <line x1="24" y1="10" x2="776" y2="10" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+        <path d="M120,2 L122,7 L127,9 L122,11 L120,16 L118,11 L113,9 L118,7 Z" fill="#FDE047"/>
+        <path d="M295,1 L297,5 L301,7 L297,9 L295,13 L293,9 L289,7 L293,5 Z" fill="#FB7185"/>
+        <path d="M475,2 L477,6 L481,8 L477,10 L475,14 L473,10 L469,8 L473,6 Z" fill="#FBBF24"/>
+        <path d="M665,1 L667,5 L671,7 L667,9 L665,13 L663,9 L659,7 L663,5 Z" fill="#FDE047"/>
+        <circle cx="205" cy="7" r="2.2" fill="#FDE047" opacity="0.9"/>
+        <circle cx="390" cy="6" r="2.5" fill="#FB7185" opacity="0.85"/>
+        <circle cx="580" cy="8" r="2.2" fill="#FBBF24" opacity="0.9"/>
+      </svg>
+      <svg class="cap-fall" viewBox="0 0 800 26" preserveAspectRatio="xMidYMin meet">
+        <path d="M78,12 C74,5 82,1 88,6 C93,1 98,7 91,13 C86,15 81,14 78,12 Z" fill="#F59E0B" transform="rotate(-14 85 10)"/>
+        <path d="M185,11 C180,4 190,0 195,6 C201,1 206,8 198,13 C192,15 188,14 185,11 Z" fill="#EA580C" transform="rotate(18 192 9)"/>
+        <path d="M305,12 C300,5 309,1 315,6 C320,2 325,8 317,13 C312,15 308,14 305,12 Z" fill="#DC2626" transform="rotate(-8 312 10)"/>
+        <path d="M420,10 C416,3 425,0 430,5 C436,1 440,7 433,12 C427,14 423,13 420,10 Z" fill="#FBBF24" transform="rotate(12 427 9)"/>
+        <path d="M535,12 C530,5 539,1 545,6 C551,2 555,8 548,13 C542,15 538,14 535,12 Z" fill="#D97706" transform="rotate(-20 542 10)"/>
+        <path d="M645,11 C641,4 650,0 655,6 C661,1 666,8 658,13 C652,15 648,14 645,11 Z" fill="#EA580C" transform="rotate(15 652 9)"/>
+        <path d="M725,12 C721,5 730,1 735,6 C741,2 745,8 738,13 C732,15 728,14 725,12 Z" fill="#DC2626" transform="rotate(-12 732 10)"/>
+      </svg>
+    </div>
+  `;
+
   let html = `
     <div class="podium-step step-gold">
+      ${renderPodiumSeasonCap()}
       <div class="podium-step-head">
         <span class="podium-step-title">${goldGroup.length > 1 ? `SHARED #1 · ${topScore}/${maxReqs} (${goldPct}%)` : `#1 LEADER · ${topScore}/${maxReqs} (${goldPct}%)`}</span>
         <span>${goldSub}</span>

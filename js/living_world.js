@@ -159,7 +159,7 @@
     document.querySelectorAll("[data-lw-peek-btn]").forEach((btn) => {
       btn.classList.toggle("active", state.peeking);
       btn.setAttribute("aria-pressed", state.peeking ? "true" : "false");
-      if (btn.id === "lw-peek-btn") {
+      if (btn.id === "lw-peek-btn" || btn.hasAttribute("data-lw-peek-toggle")) {
         btn.textContent = state.peeking ? "Show UI" : "Peek 3D World";
       }
     });
