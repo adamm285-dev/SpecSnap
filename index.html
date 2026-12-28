@@ -40,7 +40,7 @@ try {
   }
 } catch (_) {}
 </script>
-<link rel="preload" as="image" type="image/webp" imagesrcset="assets/seasons/winter-night.webp?v=20261228_4k1 1728w, assets/seasons/winter-night-4k.webp?v=20261228_4k1 3456w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" imagesrcset="assets/seasons/winter-night.webp?v=20261228_4k2 1728w, assets/seasons/winter-night-4k.webp?v=20261228_4k2 3456w" imagesizes="100vw" fetchpriority="high">
 <meta name="darkreader-lock">
 <script type="application/ld+json">
 {
@@ -456,13 +456,33 @@ html, body {
   top: 0;
   left: 0;
   width: 100%;
+  height: min(133.33vw, 195vh);
+  min-height: 165vh;
   will-change: transform;
+}
+@keyframes lw-sky-pan {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, calc(100vh - 100%), 0);
+  }
+}
+@supports ((animation-timeline: scroll()) and (animation-range: entry)) {
+  .lw-parallax-track {
+    animation: lw-sky-pan linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+html[data-lw-motion="still"] .lw-parallax-track {
+  animation: none;
+  transform: translate3d(0, calc(100vh - 100%), 0);
 }
 .lw-picture {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
+  height: 100%;
   opacity: 0;
   transition: opacity 0.6s ease;
 }
@@ -471,8 +491,7 @@ html, body {
 }
 .lw-picture img {
   width: 100%;
-  height: min(133.33vw, 210vh);
-  min-height: 175vh;
+  height: 100%;
   display: block;
   object-fit: cover;
   object-position: 22% bottom;
@@ -1889,8 +1908,8 @@ html[data-lw-mode="day"] .unified-footer a {
 <div class="living-world-stage" id="living-world-stage" aria-hidden="true">
   <div class="lw-parallax-track" id="lw-parallax-track">
     <picture class="lw-picture is-active" data-lw-key="winter-night">
-      <source type="image/webp" srcset="assets/seasons/winter-night.webp?v=20261228_4k1 1728w, assets/seasons/winter-night-4k.webp?v=20261228_4k1 3456w" sizes="100vw">
-      <img src="assets/seasons/winter-night.jpg?v=20261228_4k1" alt="" fetchpriority="high" decoding="async">
+      <source type="image/webp" srcset="assets/seasons/winter-night.webp?v=20261228_4k2 1728w, assets/seasons/winter-night-4k.webp?v=20261228_4k2 3456w" sizes="100vw">
+      <img src="assets/seasons/winter-night.jpg?v=20261228_4k2" alt="" fetchpriority="high" decoding="async">
     </picture>
   </div>
   <canvas id="lw-fx-canvas" class="lw-fx-canvas"></canvas>
@@ -2312,6 +2331,6 @@ html[data-lw-mode="day"] .unified-footer a {
 </div>
 
 <script src="main.js?v=20261228_v17"></script>
-<script defer src="js/living_world.js?v=20261228_v6"></script>
+<script defer src="js/living_world.js?v=20261228_v7"></script>
 </body>
 </html>

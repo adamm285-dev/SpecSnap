@@ -4,7 +4,7 @@
  */
 (function initLivingWorld() {
   const ACTIVE_SEASON = "winter";
-  const ASSET_VER = "20261228_4k1";
+  const ASSET_VER = "20261228_4k2";
   const SEASONS = ["winter", "spring", "summer", "fall"];
   const SCHEMES = ["dark", "light", "light dark"];
   const STORAGE_SEASON = "specsnap-season";
@@ -58,10 +58,29 @@
     return mqlDark && mqlDark.matches ? "night" : "day";
   }
 
+  function attachImageFallback(pic, key) {
+    const img = pic.querySelector("img");
+    if (!img) return;
+    const fallbackToJpg = () => {
+      if (img.dataset.lwFallbackTried) return;
+      img.dataset.lwFallbackTried = "1";
+      pic.querySelectorAll("source").forEach((s) => s.remove());
+      img.src = `assets/seasons/${key}.jpg?v=${ASSET_VER}`;
+      if (img.complete) scheduleScrollPan();
+      else img.addEventListener("load", scheduleScrollPan, { once: true });
+    };
+    img.addEventListener("error", fallbackToJpg, { once: true });
+    if (img.complete && img.naturalWidth === 0) {
+      fallbackToJpg();
+    }
+  }
+
   const loadedPictures = new Map();
   if (track) {
     track.querySelectorAll(".lw-picture[data-lw-key]").forEach((pic) => {
-      loadedPictures.set(pic.getAttribute("data-lw-key"), pic);
+      const key = pic.getAttribute("data-lw-key");
+      loadedPictures.set(key, pic);
+      attachImageFallback(pic, key);
     });
   }
 
@@ -93,6 +112,7 @@
     pic.appendChild(img);
     track.appendChild(pic);
     loadedPictures.set(key, pic);
+    attachImageFallback(pic, key);
 
     const reveal = () => {
       if (pendingKey !== key) return;
@@ -145,6 +165,7 @@
     });
 
     activatePicture(`${state.season}-${mode}`);
+    scheduleScrollPan();
   }
 
   document.querySelectorAll("[data-lw-season-btn]").forEach((btn) => {
@@ -209,15 +230,26 @@
   }
 
   // Smooth full-height scroll-with-page pan (top sky -> bottom conservatory)
+  const supportsNativeScrollPan = typeof CSS !== "undefined" &&
+    typeof CSS.supports === "function" &&
+    CSS.supports("(animation-timeline: scroll()) and (animation-range: entry)");
+
   let panRaf = 0;
   function updateScrollPan() {
     panRaf = 0;
     if (!track) return;
-    const activePic = track.querySelector(".lw-picture.is-active img");
-    const imgH = activePic ? activePic.getBoundingClientRect().height : 0;
+    if (supportsNativeScrollPan) {
+      track.style.transform = "";
+      return;
+    }
+    const imgH = track.getBoundingClientRect().height;
     const maxPan = Math.max(0, imgH - window.innerHeight);
     if (maxPan <= 0) {
       track.style.transform = "translate3d(0, 0, 0)";
+      return;
+    }
+    if (state.motion === "still") {
+      track.style.transform = `translate3d(0, ${(-maxPan).toFixed(1)}px, 0)`;
       return;
     }
     const rawMaxScroll = document.documentElement.scrollHeight - window.innerHeight;
