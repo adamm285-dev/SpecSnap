@@ -303,7 +303,7 @@
       track.style.transform = "translate3d(0, 0, 0)";
       return;
     }
-    if (state.motion === "still" || (mqlReducedMotion && mqlReducedMotion.matches)) {
+    if (state.motion === "still") {
       track.style.transform = `translate3d(0, ${(-maxPan).toFixed(1)}px, 0)`;
       return;
     }
@@ -396,7 +396,7 @@
 
     function tick(t) {
       if (!ctx) return;
-      if (state.motion === "still" || (mqlReducedMotion && mqlReducedMotion.matches)) {
+      if (state.motion === "still") {
         if (!canvasCleared) {
           ctx.clearRect(0, 0, w, h);
           canvasCleared = true;
