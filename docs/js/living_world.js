@@ -148,7 +148,11 @@
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
     document.querySelectorAll("[data-lw-scheme-btn]").forEach((btn) => {
-      const active = btn.getAttribute("data-lw-scheme-btn") === state.scheme;
+      const val = btn.getAttribute("data-lw-scheme-btn");
+      const inTwoState = Boolean(btn.closest(".lw-topbar-theme"));
+      const active = inTwoState && state.scheme === "light dark"
+        ? val === (mode === "day" ? "light" : "dark")
+        : val === state.scheme;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
@@ -160,19 +164,45 @@
     document.querySelectorAll("[data-lw-peek-btn]").forEach((btn) => {
       btn.classList.toggle("active", state.peeking);
       btn.setAttribute("aria-pressed", state.peeking ? "true" : "false");
-      if (btn.id === "lw-peek-btn" || btn.hasAttribute("data-lw-peek-toggle")) {
+      const labelSpan = btn.querySelector("[data-lw-peek-label]");
+      if (labelSpan) {
+        labelSpan.textContent = state.peeking ? "Show UI" : "Peek 3D";
+      } else if (btn.id === "lw-peek-btn" || btn.hasAttribute("data-lw-peek-toggle")) {
         btn.textContent = state.peeking ? "Show UI" : "Peek 3D World";
       }
     });
 
     activatePicture(`${state.season}-${mode}`);
 
+    const seasonMeta = {
+      winter: {
+        badge: "WINTER 2027",
+        copy: "Fresh quarterly specs &middot; Jan to Mar",
+        svg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>'
+      },
+      spring: {
+        badge: "SPRING 2027",
+        copy: "Fresh quarterly specs &middot; Apr to Jun",
+        svg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>'
+      },
+      summer: {
+        badge: "SUMMER 2027",
+        copy: "Fresh quarterly specs &middot; Jul to Sep",
+        svg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
+      },
+      fall: {
+        badge: "FALL 2027",
+        copy: "Fresh quarterly specs &middot; Oct to Dec",
+        svg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>'
+      }
+    };
+    const meta = seasonMeta[state.season] || seasonMeta.winter;
+    const badgeEl = document.getElementById("lw-season-badge");
+    const iconEl = document.getElementById("lw-season-icon");
     const welcomeEl = document.getElementById("lw-welcome-copy");
-    if (welcomeEl) {
-      const seasonNames = { winter: "Winter", spring: "Spring", summer: "Summer", fall: "Fall" };
-      const label = seasonNames[state.season] || "Winter";
-      welcomeEl.innerHTML = `<strong class="lw-welcome-season">Welcome to the ${label} 2027 Season of SpecSnap</strong> &middot; Fresh quarterly specs.`;
-    }
+    if (badgeEl) badgeEl.textContent = meta.badge;
+    if (iconEl) iconEl.innerHTML = meta.svg;
+    if (welcomeEl) welcomeEl.innerHTML = meta.copy;
 
     scheduleScrollPan();
   }

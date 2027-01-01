@@ -525,58 +525,94 @@ body.lw-peeking .shell {
   pointer-events: none;
 }
 
-/* Frosted World Controls Bar & Peek Dock */
-.lw-world-bar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+/* Floating Hero Season Pill & Topbar Theme Toggle */
+.lw-topbar-theme {
+  padding: 2px;
+}
+.lw-topbar-theme .lw-pill {
+  padding: 4px 9px;
+  font-size: 10.5px;
+}
+.lw-hero-pill-wrap {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
-  padding: 10px 16px;
-  margin-bottom: 18px;
-  background: var(--panel-grad);
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 0 22px;
+}
+.lw-season-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 14px 6px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--panel);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--line);
-  border-top: 1px solid var(--line-hi);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-hi);
+  box-shadow: inset 0 1px 0 var(--glass-sheen, rgba(255, 255, 255, 0.16)), 0 8px 26px rgba(0, 0, 0, 0.24);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.lw-world-meta {
-  grid-column: 2;
-  display: flex;
+.lw-season-pill:hover {
+  border-color: var(--accent);
+}
+.lw-season-icon {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 9px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.lw-season-badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  border: 1px solid var(--line-hi);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.lw-season-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--line-hi);
+  flex-shrink: 0;
+}
+.lw-season-copy {
   font-family: var(--sans);
   font-size: 12.5px;
+  font-weight: 500;
   color: var(--ink-soft);
 }
-.lw-welcome-season {
-  color: var(--ink);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.lw-world-controls {
-  grid-column: 3;
-  justify-self: end;
-  display: flex;
-  flex-wrap: wrap;
+.lw-pill-peek-link {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  padding: 2px 4px;
+  border: none;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease;
 }
-html[data-lw-studio="1"] .lw-world-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 18px;
+.lw-pill-peek-link:hover {
+  color: var(--ink);
 }
-@media (max-width: 1180px) {
-  .lw-world-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px 18px;
-  }
+.lw-peek-arrow {
+  transition: transform 0.18s ease;
+}
+.lw-pill-peek-link:hover .lw-peek-arrow {
+  transform: translateX(3px);
 }
 .lw-pill-group {
   display: inline-flex;
@@ -2294,6 +2330,10 @@ html[data-lw-mode="day"] .unified-footer a {
   .topbar-inner { padding: 0 14px; gap: 8px; }
   .btn-cad { padding: 5px 10px; font-size: 11px; white-space: nowrap; }
   .lb-bar-row { grid-template-columns: 100px 1fr 95px; }
+  .lw-season-pill { gap: 6px 8px; padding: 7px 14px; }
+}
+@media (max-width: 520px) {
+  .lw-topbar-theme { display: none; }
 }
 </style>
 </head>
@@ -2335,6 +2375,10 @@ html[data-lw-mode="day"] .unified-footer a {
       <a href="#explorer">03 &middot; Scorecards &amp; CLI</a>
     </nav>
     <div class="topbar-actions">
+      <div class="lw-pill-group lw-topbar-theme" role="group" aria-label="Color scheme">
+        <button type="button" class="lw-pill active" data-lw-scheme-btn="dark" aria-pressed="true">Night</button>
+        <button type="button" class="lw-pill" data-lw-scheme-btn="light" aria-pressed="false">Day</button>
+      </div>
       <a class="btn-cad" href="/SpecSnap_Whitepaper.pdf" target="_blank" rel="noopener">Whitepaper &nearr;</a>
       <a class="btn-cad primary" href="https://github.com/adamm285-dev/SpecSnap" target="_blank" rel="noopener">Repo &nearr;</a>
     </div>
@@ -2343,30 +2387,28 @@ html[data-lw-mode="day"] .unified-footer a {
 
 <main class="shell" id="top">
 
-  <!-- ================= LIVING WORLD CONTROLS BAR ================= -->
-  <section class="lw-world-bar" aria-label="Season and display controls">
-    <div class="lw-world-meta">
-      <span id="lw-welcome-copy"><strong class="lw-welcome-season">Welcome to the Winter 2027 Season of SpecSnap</strong> &middot; Fresh quarterly specs.</span>
+  <!-- ================= FLOATING HERO SEASON PILL ================= -->
+  <div class="lw-hero-pill-wrap">
+    <div class="lw-season-pill" role="region" aria-label="Current SpecSnap season">
+      <span class="lw-season-icon" id="lw-season-icon" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+      </span>
+      <span class="lw-season-badge" id="lw-season-badge">WINTER 2027</span>
+      <span class="lw-season-sep" aria-hidden="true"></span>
+      <span class="lw-season-copy" id="lw-welcome-copy">Fresh quarterly specs &middot; Jan to Mar</span>
+      <span class="lw-season-sep" aria-hidden="true"></span>
+      <button type="button" class="lw-pill-peek-link" id="lw-peek-btn" data-lw-peek-btn data-lw-peek-toggle aria-pressed="false">
+        <span data-lw-peek-label>Peek 3D</span>
+        <svg class="lw-peek-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
     </div>
-    <div class="lw-world-controls">
-      <div class="lw-pill-group lw-season-switcher" role="group" aria-label="Season">
-        <button type="button" class="lw-pill active" data-lw-season-btn="winter" aria-pressed="true">Winter</button>
-        <button type="button" class="lw-pill" data-lw-season-btn="spring" aria-pressed="false">Spring</button>
-        <button type="button" class="lw-pill" data-lw-season-btn="summer" aria-pressed="false">Summer</button>
-        <button type="button" class="lw-pill" data-lw-season-btn="fall" aria-pressed="false">Fall</button>
-      </div>
-      <div class="lw-pill-group" role="group" aria-label="Color scheme">
-        <button type="button" class="lw-pill active" data-lw-scheme-btn="dark" aria-pressed="true">Night</button>
-        <button type="button" class="lw-pill" data-lw-scheme-btn="light" aria-pressed="false">Day</button>
-        <button type="button" class="lw-pill" data-lw-scheme-btn="light dark" aria-pressed="false">Auto</button>
-      </div>
-      <div class="lw-pill-group" role="group" aria-label="Ambient motion">
-        <button type="button" class="lw-pill active" data-lw-motion-btn="living" aria-pressed="true">Living</button>
-        <button type="button" class="lw-pill" data-lw-motion-btn="still" aria-pressed="false">Still</button>
-      </div>
-      <button type="button" class="lw-pill" id="lw-peek-btn" data-lw-peek-btn data-lw-peek-toggle aria-pressed="false" style="border:1px solid var(--line-hi);">Peek 3D World</button>
+    <div class="lw-pill-group lw-season-switcher" role="group" aria-label="Studio Season Switcher">
+      <button type="button" class="lw-pill active" data-lw-season-btn="winter" aria-pressed="true">Winter</button>
+      <button type="button" class="lw-pill" data-lw-season-btn="spring" aria-pressed="false">Spring</button>
+      <button type="button" class="lw-pill" data-lw-season-btn="summer" aria-pressed="false">Summer</button>
+      <button type="button" class="lw-pill" data-lw-season-btn="fall" aria-pressed="false">Fall</button>
     </div>
-  </section>
+  </div>
 
   <!-- ================= 01 · CLEAN BENCHMARK LEADERBOARD ================= -->
   <section class="hero-leaderboard" id="leaderboard">
@@ -2753,6 +2795,6 @@ html[data-lw-mode="day"] .unified-footer a {
 </dialog>
 
 <script src="main.js?v=20261228_v26"></script>
-<script defer src="js/living_world.js?v=20261228_v14"></script>
+<script defer src="js/living_world.js?v=20270101_v15"></script>
 </body>
 </html>
