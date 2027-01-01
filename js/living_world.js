@@ -4,7 +4,7 @@
  */
 (function initLivingWorld() {
   const ACTIVE_SEASON = "winter";
-  const ASSET_VER = "20261228_4k2";
+  const ASSET_VER = "20270101_4k3";
   const SEASONS = ["winter", "spring", "summer", "fall"];
   const SCHEMES = ["dark", "light", "light dark"];
   const STORAGE_SEASON = "specsnap-season";
